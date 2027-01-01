@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tkinter 中文图形界面：ESP32-C3 密码管理器 · PC 串口管理工具。
+"""Tkinter 中文图形界面：ESP32-C3硬件密码管理器 · PC 串口管理工具。
 
 安全边界：
 - 只发送管理会话允许的命令（hello/ping/list/get/save/delete/backup_*/restore_*），
@@ -443,7 +443,7 @@ class PasswordManagerApp:
                     pass
         except Exception:
             pass
-        self.root.title("ESP32-C3 密码管理器 · PC 串口管理工具")
+        self.root.title("ESP32-C3硬件密码管理器 · PC 串口管理工具")
         self.root.geometry("1000x800")
         self.root.minsize(900, 700)
 

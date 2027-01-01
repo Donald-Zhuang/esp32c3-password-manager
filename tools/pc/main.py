@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ESP32-C3 密码管理器 · Windows PC 串口管理工具入口。
+"""ESP32-C3硬件密码管理器 · Windows PC 串口管理工具入口。
 
 运行：
     python tools/pc/main.py

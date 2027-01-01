@@ -29,7 +29,7 @@
    密钥分发 ENC | ID（LTK/IRK）。`sm_sc_only=0` 允许 legacy 对端完成 SMP，但完成后**不直接接受**，而是进入降级待确认状态。
 2. 从未保存过目标时不会广播；解锁后若存在当前目标才启动普通重连广播（未暂停、已解锁），只接受当前目标的加密重连，
    不接受新配对、`pairing_code` 为空。
-3. `ble_hid_pairing_start()`：仅当 就绪、已解锁、未暂停、不在配对中且未在发送 时返回 true；
+3. `ble_hid_pairing_start()`：仅在就绪、已解锁、未暂停、不在配对中且未在发送时返回 true；
    生成均匀分布的 6 位 passkey（`esp_fill_random` + 拒绝采样，拒绝阈值 `2^32 mod 10^6 = 294967296`，最多重抽 64 次），
    写入状态 `pairing_code`（`%06u`）并开始 120 s 倒计时；先断开旧 HID 连接（`BLE_ERR_REM_USER_CONN_TERM`），停止普通广播，
    改为只供配对使用的广播（广播名仍为 `ESP-PWM`，不带配对码；配对码只通过状态给本地 UI 显示）。
@@ -93,7 +93,7 @@ UI 集成：`pair_downgrade_pending==true` 时显示「对方仅支持旧版配�
 
 ### 1. `sdkconfig.defaults` 必需/建议选项
 
-必须（当前 `firmware/sdkconfig.defaults` 已具备的保持不动，缺的由 lead 补）：
+必须（当前 `firmware/sdkconfig.defaults` 已具备的选项保持不动，缺失项需补齐）：
 
 ```ini
 CONFIG_BT_ENABLED=y
@@ -149,7 +149,7 @@ REQUIRES bt esp_hid nvs_flash esp_event
    结果 `printable mapped: 95 shifted: 47 unshifted: 48 failures: []`；确认 0x20–0x7E 全部可映射、shift 使用正确、
    无重复键码、无仅 Shift 可用键；特定键（A/a、!、1、0、)、空格、反斜杠、引号、Tab=0x2B、Enter=0x28）均校验。
    （`host_test/test_us_keyboard.c` 是等价 C 测试源码，因本机 MinGW 缺少 CRT/stdint 头文件未能链接运行。）
-3. 固件整体构建：`idf.py -C firmware build` 因项目其他模块 `fonts/fonts.c` 尚未落盘而在 CMake 配置阶段失败（与本模块无关）。
+3. 固件整体构建（当时的记录）：`idf.py -C firmware build` 因项目其他模块 `fonts/fonts.c` 尚未落盘而在 CMake 配置阶段失败（与本模块无关）。
    为单独验证本模块，在临时目录建立最小 IDF 工程（仅 `ble_hid.c`、`us_keyboard.c` 与 `main.c` 桩函数，复用 IDF 5.4.1 工具链），
    结果见下方「编译检查结果」。
 
@@ -161,7 +161,7 @@ REQUIRES bt esp_hid nvs_flash esp_event
   `Project build complete`；`ble_hid.c.obj` 与 `us_keyboard.c.obj` 均零警告（构建日志 0 条 `warning:`）。
 - 首次编译暴露并已修复的问题：`pair_close_locked` 调用处误用了不存在的 `BLE_PAIR_*` 枚举名（已改为 `BLE_PAIR_RESULT_SUCCESS/FAILED/TIMEOUT/CANCELLED`）
   以及一个未使用局部变量；修复后通过。
-- 说明：临时工程构建成功只证明本模块在 IDF 5.4.1 + 上述 sdkconfig 下可编译、可链接；项目本体 `firmware/build` 仍因 `fonts/fonts.c` 缺失无法完成配置。
+- 说明：临时工程构建成功只证明本模块在 IDF 5.4.1 + 上述 sdkconfig 下可编译、可链接。当时项目本体 `firmware/build` 因 `fonts/fonts.c` 缺失无法完成配置；该缺字库状态已解决，当前完整固件可成功构建。
 
 发送序列主机单测（`ble/host_test/test_send_sequence.c` 与 `us_keyboard.c`、`send_sequence.c` 用 zig cc 编译运行）：`TEST_EXIT=0`，覆盖三动作、Tab 紧跟账号且非末尾、长度刚好/不足、非法动作/空字段/非法字符/空指针。
 
@@ -171,7 +171,7 @@ REQUIRES bt esp_hid nvs_flash esp_event
 ## 集成事项（已并入主工程，保留作核对清单）
 
 1. `firmware/main/CMakeLists.txt` 的 `SRCS` 已包含 `ble/ble_hid.c`、`ble/us_keyboard.c` 与 `ble/send_sequence.c`。
-2. `firmware/sdkconfig.defaults` 增加 `CONFIG_BT_NIMBLE_SM_LEGACY=y`、`CONFIG_BT_NIMBLE_MAX_BONDS=8`（当前为 legacy 未开启、MAX_BONDS 默认 3）；
+2. `firmware/sdkconfig.defaults` 已设置 `CONFIG_BT_NIMBLE_SM_LEGACY=y`、`CONFIG_BT_NIMBLE_MAX_BONDS=8`；
    并确认 `CONFIG_BT_NIMBLE_NVS_PERSIST=y`、`CONFIG_BT_NIMBLE_HID_SERVICE=y`、`CONFIG_BT_NIMBLE_SM_SC_DEBUG_KEYS` 未开启已存在。
 3. `ble_hid.h` 已新增：`ble_status_t.pair_downgrade_pending`（`bool`，位于 `pair_result` 之后）与 `ble_hid_pairing_confirm_downgrade()`；
    `ui.c` 已引用，其余公开 API 未改。UI 需在 `pair_downgrade_pending` 时提供「确认降级 / 取消」入口。

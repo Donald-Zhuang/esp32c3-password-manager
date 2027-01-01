@@ -64,7 +64,7 @@ python tests/ui/smoke.py
 - **2026-12-31 回归**：`regress_02084.py` 验证屏幕键盘左右在行首/行尾循环（`handle_kb_key` 取模），以及发送确认后 `s_send_action` 与所选动作（0/1/2）一致；`dbg` 新增 `send_act=` 只导出动作枚举，不含明文数据。
 - **清空凭据（m02312）**：`regress_clear_creds.py` 4 个 PASS，验证菜单“清空凭据”默认取消、确认后凭据清空且回首页全部标签、保留主密码可解锁空库、空库提示不弹框；`harness.c` 新增 `vault_clear_records()` 桩。清空确认/完成截图为 `shots/clear_creds_confirm.png`、`shots/clear_creds_done.png`（主机模拟，实机清空未执行）。
 - **清除入口迁移与错误码（m03316）**：`regress_03316.py` 6 个 PASS，验证锁定页长按不进清除、菜单 8 项含“清除保险库”且首尾循环、取消回菜单并保留选中项、两级确认后清空回欢迎页、注入 0x102 时消息页显示 `错误码: 0x102` 与 `阶段: 启动网页服务`；`harness.c` 新增 `app_mgmt_last_error_stage()` 桩、`ble 8 <err>`/`ble 9 1|0` 注入及 `msg_title/msg_body/msg_code` 导出（不含明文）。代表截图为 `shots/lock_no_clear.png`、`shots/menu_clear_vault.png`、`shots/mgmt_error_code.png`。最终回归：`regress_02084.py` 4 PASS、`regress_cyclic_nav.py` 12 组 PASS、`regress_clear_creds.py` 4 PASS、`regress_03316.py` 6 PASS（`ui-regress-03316.log`）。
-- **统一首尾循环（m02644）**：`regress_cyclic_nav.py` 12 组 PASS（`ALL CYCLIC NAV REGRESSION PASSED`）；`harness.c` 的 `dbg` 新增 `all_sel/fav_sel/result_sel/target_act_sel/setup_warn_sel/pw_warn_sel/reset_sel/fault_sel`，只导出选中索引，不含明文。文本滚动（详情/ Wi‑Fi 信息）与生成器长度范围保留边界，不在此循环范围内。
+- **统一首尾循环（m02644）**：`regress_cyclic_nav.py` 12 组 PASS（`ALL CYCLIC NAV REGRESSION PASSED`）；`harness.c` 的 `dbg` 新增 `all_sel/fav_sel/result_sel/target_act_sel/setup_warn_sel/pw_warn_sel/reset_sel/fault_sel`，只导出选中索引，不含明文。文本滚动（详情/Wi‑Fi 信息）与生成器长度范围保留边界，不在此循环范围内。
 
 ## 限制与未验证项（主机桩）
 

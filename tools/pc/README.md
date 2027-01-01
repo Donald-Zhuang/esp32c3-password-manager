@@ -1,6 +1,6 @@
-# ESP32-C3 密码管理器 · Windows PC 串口管理工具
+# ESP32-C3硬件密码管理器 · Windows PC 串口管理工具
 
-本目录是密码管理器的 Windows PC 端管理工具（Python 3.10+、Tkinter 中文界面）。
+本目录是 ESP32-C3硬件密码管理器的 Windows PC 端管理工具（Python 3.10+、Tkinter 中文界面）。
 它只通过设备固件提供的**管理会话（JSON 行协议，UART0 115200 8N1）**读取和管理记录，
 用于补充设备上的菜单操作。
 

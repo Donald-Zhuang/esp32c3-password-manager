@@ -25,7 +25,7 @@ New-Item -ItemType Directory -Force build\vault_host | Out-Null
 .\build\vault_host\test_reboot.exe --suite
 ```
 
-Linux/macOS/gcc/clang 同理，把 `& $zig cc` 换成 `cc` 并将可执行文件名去掉 `.exe` 即可。`test_reboot.exe` 须与当前工作目录可写，因为它会写出临时镜像 `vault_crash_tmp.img` 并在通过后删除（每个 `--do` 只在结束时写一次，`--verify` 读取后校验）。
+Linux/macOS/gcc/clang 同理，把 `& $zig cc` 换成 `cc` 并将可执行文件名去掉 `.exe` 即可。`test_reboot.exe` 要求当前工作目录可写，因为它会写出临时镜像 `vault_crash_tmp.img` 并在通过后删除（每个 `--do` 只在结束时写一次，`--verify` 读取后校验）。
 
 最近一次运行结果（Zig 0.17.1 `zig cc`，Windows 主机）：
 

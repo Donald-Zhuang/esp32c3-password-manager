@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DOCX = HERE.parent / "ESP32-C3蓝牙密码管理器使用说明书-v1.0.docx"
+DOCX = HERE.parent / "ESP32-C3硬件密码管理器使用说明书-v1.0.docx"
 PDF = HERE / "_preview.pdf"
 
 def norm(s):

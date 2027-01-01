@@ -214,6 +214,17 @@ class Manual:
 
     def _setup_styles(self):
         st = self.doc.styles
+        # Keep the official product name exact (no auto-inserted gap between "C3" and "硬件")
+        # in both the Word layout and PDF text extraction. Explicit spaces in the copy stay.
+        defaults = st.element.find(qn("w:docDefaults"))
+        ppr_default = defaults.find(qn("w:pPrDefault"))
+        ppr = ppr_default.find(qn("w:pPr"))
+        for tag in ("w:autoSpaceDE", "w:autoSpaceDN"):
+            el = ppr.find(qn(tag))
+            if el is None:
+                el = OxmlElement(tag)
+                ppr.append(el)
+            el.set(qn("w:val"), "0")
         normal = st["Normal"]
         normal.font.name = BODY_FONT
         normal.font.size = Pt(10.5)
@@ -268,7 +279,7 @@ class Manual:
         p = self.doc.add_paragraph()
         p.paragraph_format.space_after = Pt(0)
         p.paragraph_format.line_spacing = 1.05
-        r = p.add_run("蓝牙密码管理器")
+        r = p.add_run("ESP32-C3硬件密码管理器")
         style_run(r, size=31, bold=True, color=NAVY)
         p = self.doc.add_paragraph()
         p.paragraph_format.space_before = Pt(2)
@@ -349,7 +360,7 @@ class Manual:
         hp = body.header.paragraphs[0]
         hp.paragraph_format.space_after = Pt(2)
         hp.paragraph_format.tab_stops.add_tab_stop(Cm(PAGE_W), WD_TAB_ALIGNMENT.RIGHT)
-        r = hp.add_run("蓝牙密码管理器 · 使用说明书")
+        r = hp.add_run("ESP32-C3硬件密码管理器 · 使用说明书")
         style_run(r, size=8, color=GRAY)
         r = hp.add_run("\t" + self.version)
         style_run(r, size=8, color=GRAY)
@@ -670,9 +681,9 @@ class Manual:
 
     def save(self, path):
         cp = self.doc.core_properties
-        cp.title = "蓝牙密码管理器 使用说明书"
-        cp.subject = "ESP32-C3 BLE 密码管理器用户手册（板端 + PC 工具 + Wi‑Fi 网页）"
-        cp.author = "ESP32-C3 密码管理器项目"
-        cp.keywords = "ESP32-C3, BLE HID, 密码管理器, 使用说明书"
+        cp.title = "ESP32-C3硬件密码管理器 使用说明书"
+        cp.subject = "ESP32-C3硬件密码管理器用户手册（板端 + PC 工具 + Wi‑Fi 网页）"
+        cp.author = "ESP32-C3硬件密码管理器项目"
+        cp.keywords = "ESP32-C3硬件密码管理器, BLE HID, 离线密码库, 使用说明书"
         cp.comments = "文档版本 v1.0；配图来自固件 UI 主机渲染与 PC/网页模拟数据界面。"
         self.doc.save(str(path))

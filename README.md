@@ -1,89 +1,129 @@
-# ESP32-C3 硬件密码管理器（暂定名）
+# ESP32-C3硬件密码管理器
 
-> 状态：**M0–M3 功能按完成记录（用户 m04883 决定先不处理遗留实机问题）：代码已全部落盘，ESP-IDF 5.4.1 完整固件构建成功，主机侧自动化测试通过；已烧录到 COM5 并通过启动、首轮显示/五向键初检与串口打开不复位验证；遗留实机验收项暂缓，未闭环项不宣称通过**。总体方案 v1 与用户交互行为文档 v1 均已获用户批准（m00303、m00441）；用户批准直接实现到 M3，随后通过 Timeline 通知继续 M0 实机验收。已修复启动重复初始化、ST7735S 反显、PC 串口打开复位，以及用户 m02084 反馈的列表加载 internal/发送动作失效/解锁键盘首尾不循环三项问题；按用户 m02312 在菜单新增“清空凭据”（仅删全部凭据，保留主密码/设置/蓝牙绑定，默认取消、不可恢复）；按用户 m02644 修复发送序列为账号+Tab+密码+Enter，并将所有可选择菜单/列表/选项统一为首尾循环；按用户 m03247 在失败/异常消息页显示错误码（管理入口开启失败同时显示阶段），按用户 m03316 将“清除保险库”从锁定页移到解锁后菜单（菜单 8 项，锁定页不提供清除入口，错误页保留恢复性清除）。m03247/m03316 版固件 0x15f9f0 已 `app-flash`（未擦 vault）并启动正常。Wi‑Fi 管理“开启失败”已取得实机错误码 0xB008（`ESP_ERR_HTTPD_TASK`），根因是 SoftAP 启动后堆仅约 4KB、HTTPD 14,336B 任务栈创建失败；用户 m03872 批准 A+B 内存优化（串口管理按需创建、HTTPD 栈 8192），并已将开发期新增需求/限制同步到 [需求基线 v1.1](docs/requirements/01-需求基线-v1.md)；A+B 已实现、构建 0 警告/错误、主机回归通过并 21:50 app-flash（镜像 0x15ffa0=1,441,696B），随后又补充串口停止超时后的非阻塞回收补丁并重新构建烧录（镜像 0x160170=1,442,160B，仅 app、未擦 vault、未烧 eFuse），启动正常且开机不再常驻串口管理任务，待用户实机复测 Wi‑Fi 热点与网页及 PC 管理启停。随后用户 m04293 确认 Wi‑Fi 热点与网页服务已能开启，但网页提示“当前客户端未获授权”；已定位为旧网页鉴权依赖 AP/DHCP 事件缓存，首个 HTTP 请求可能被直接 403，改为首个请求时按当前唯一关联 STA 的 MAC 绑定并校验，补充绑定/拒绝日志；镜像 0x160550=1,443,152B 已 22:34 app-flash（仅 app、未擦 vault、未烧 eFuse）并启动正常。用户 m04591 随后反馈网页访问提示 `Header fields are too long`，实机日志定位为 `CONFIG_HTTPD_MAX_REQ_HDR_LEN=512` 使浏览器请求头被 httpd 直接返回 431，且进入处理器的请求因 `getpeername()` 失败被拒；已移除 `getpeername()` 依赖，仅按 `esp_wifi_ap_get_sta_list()` 的唯一 STA MAC 绑定/校验，并将 `CONFIG_HTTPD_MAX_REQ_HDR_LEN` 提高到 2048（静态断言防回归）。最新镜像 0x1603A0=1,442,720B 已 23:01 app-flash（仅 app、未擦 vault、未烧 eFuse）并启动正常，待用户复测网页。已实现/已写未验证/未实现内容与验证证据见 [实现进度](docs/development-log/实现进度.md)；当前未烧写任何 eFuse，M4 未实施。
+一个运行在合宙 ESP32-C3 开发板上的离线密码保险库。凭据加密保存在设备里，解锁后通过 BLE HID 模拟蓝牙键盘，把账号和密码输入到 Windows、Android 等系统当前获得焦点的输入框中。
 
-## 项目目的
+![板端界面、PC 工具与 Wi‑Fi 网页管理概览](docs/user-guide/manual-assets/cover_hero.png)
 
-基于合宙 ESP32-C3 开发板与 Air10X 屏幕扩展板，制作带中文 UI 的离线硬件密码库：凭据加密保存在本机 Flash，解锁后通过 BLE HID 标准蓝牙键盘把选定账号、密码等输入到 Windows、Android 等系统内。设备支持板端少量编辑、PC 工具管理与可选 Wi-Fi 网页管理，三者共用同一套加密数据库。
+> **项目状态（2027-01-01）**：M0–M3 功能按完成记录，实机验收未闭环的项目保留为遗留项。2026-12-31 已决定先不处理这些遗留问题，完整说明见[实现进度](docs/development-log/实现进度.md)。正式名称定为“ESP32-C3硬件密码管理器”，并已同步到说明书、PC 工具窗口标题和网页页眉。为统一显示名重编的镜像为 `0x1603C0`（1,442,752 字节），**未烧录**；板上最近一次实机验证过的镜像仍是 `0x1603A0`。
 
-## 已确认需求（2026-12-31）
+## 它能做什么
 
-- 硬件：合宙 ESP32-C3-CORE（ESP32-C3 v0.3、4MB Flash、CH343 串口 COM5）接 Air10X 屏幕扩展板（0.96 寸 ST7735S 160×80 横屏 + 五向键）。用户 m00885 确认“按键和屏幕配置就是外接 Air10x 这个，具体接线方式同官方说明”；按此实现 ST7735S 与旧工程 ST7735S 固件曾用的同一组 ESP32-C3 引脚（SPI2：SCLK=GPIO2、MOSI=GPIO3、DC=GPIO6、CS=GPIO7、RST=GPIO10；按键 LEFT=GPIO5、RIGHT=GPIO9、UP=GPIO8、DOWN=GPIO13、CENTER=GPIO4）。旧工程后期 1.47 寸 ST7789V3 320×172 不再是本项目屏幕基线。
-- 维护方式：B+D 新方案 = 板端少量编辑 + PC 工具管理 + Wi-Fi 网页管理。
-- 输入目标：最终 Windows / macOS / Linux / Android / iOS，先实现并验证 Windows 与 Android；不做 BIOS/UEFI 或无蓝牙环境。输入方式为 BLE HID 键盘。
-- 字符：密码仅 ASCII 字母/数字/英文符号，无需中文/Emoji 密码；希望有键盘布局菜单。UI 用中文。
-- 供电：USB 供电的桌面原型，不要求电池。
-- 安全：首版实用级（主密码、慢 KDF、认证加密、自动锁定），同时已给出 C（Secure Boot v2、Flash 加密）评估结论；当前未烧写 eFuse。
-- 功能：常用字段、密码生成器、搜索、加密备份/恢复、CSV 导入、TOTP 尽量支持；无现成密码库要迁移；用户不要求人为设条数上限，按 Flash 实际容量评估。**首版实现采用固定 1024 条索引（满足 ≥1000 条典型记录目标，具体槽容量与实机条数待验收）**，属已记录限制；TOTP 列 M4 未实施。
-- 详见 [需求基线 v1.1](docs/requirements/01-需求基线-v1.md)：首轮基线 + 开发期新增需求/限制（第 7 节）。
+- **离线保存凭据**：标题、账号、密码、网址、标签、备注和收藏状态保存在设备 Flash 中；主密码只在设备本机输入。
+- **在板端完成日常操作**：160×80 横屏中文界面和五向键支持浏览、搜索、密码生成、少量 ASCII 编辑，以及向已配对主机发送密码、账号或“账号 + Tab + 密码 + Enter”。
+- **用 PC 或手机补充管理**：Windows PC 串口工具与内嵌 Wi‑Fi 网页提供更完整的增删改查、密码生成、加密备份与恢复、CSV 导入。两个入口都只能在设备解锁后由板端手动开启，不能解锁保险库、修改主密码或清除保险库。
+- **共用一个保险库**：板端、PC 和网页读写同一套加密存储；主密码与明文数据不发送给 PC 或网页。
 
-## 关键核查结论
+## 硬件与界面
 
-1. **屏幕与按键配置已按用户确认更新。** 官方 Air10X Air101 示例使用 0.96 寸 ST7735S、160×80 横屏、`direction=2,xoffset=1,yoffset=26`；其 Air101 引脚不能直接套到 ESP32-C3。新工程 `firmware/main/drivers/st7735.c` 按旧工程 ST7735S 曾工作的 ESP32-C3 引脚和初始化命令实现，MADCTL=0x60、gap=(1,26)，真实方向/镜像/颜色需在用户通知后烧录实机确认。旧 COM5 日志中的 ST7789V3 配置是旧工程后期固件遗留，已不再采用。
-2. **不能做 USB HID。** ESP32-C3 的 USB Serial/JTAG 是固定串口/JTAG 设备，不能改成 USB 键盘；BLE HID 是现实方案，目标系统需蓝牙且在系统内使用。
-3. **输入限制。** BLE HID 发送按键用法码，按键字符受目标系统当前键盘布局影响；密码仅承诺 ASCII，且要按布局选择对应映射。中文/Emoji 密码、剪贴板自动填充不在此通道能力内。
-4. **安全加固不可逆。** 当前芯片 `SECURE_BOOT_EN=False`、Flash 加密关闭、eFuse 密钥块为空。C 技术上可行，但会永久修改 eFuse，配置错误或密钥丢失可能无法启动或更新；首版不启用，建议另备第二块板做 M4 实验。
-5. **Wi-Fi 网页是受控本地入口。** 用户需要 D，因此纳入范围，但设计为默认关闭、板端解锁后手动开独立 SoftAP、随机 WPA2 口令、无互联网、网页不能解锁/提交主密码、锁定即关闭 AP 和会话；首版不把它开放为公网服务。
-
-## 当前交付物
-
-- [需求基线 v1.1](docs/requirements/01-需求基线-v1.md)：首轮回答、已批准的设计默认值、交互稿闸门与进度记录要求，以及第 7 节开发期新增需求、限制与决策（m02084/m02312/m02644/m02998/m03247/m03316/m03813/m03872）。
-- [总体技术方案 v1（已获用户批准）](docs/design/01-总体方案.md)：硬件/软件路线、加密存储、UI/键位、BLE HID、三种维护入口、M0–M4 阶段与验收。
-- [用户交互行为 v1（用户已批准）](docs/design/03-用户交互行为.md)：页面、按键、确认与取消、默认值、错误/断电结果、Mermaid 流程和需重点审核的默认值。
-- [安全评估与加固结论 C](docs/design/02-安全评估与加固结论.md)：当前 eFuse 实测、实用级 D1 边界、Secure Boot/Flash 加密代价与建议步骤、Wi-Fi 风险；仅评估，未授权烧写。
-- [实现进度](docs/development-log/实现进度.md)：已实现（已验证）/已写未验证/未实现的持续记录；当前 M0–M3 代码与完整构建/主机测试已通过，实机烧录与启动/初检完成，其余硬件验收进行中。
-- [使用说明（初稿，待实机核对）](docs/user-guide/使用说明-初稿.md)：首次设置、日常操作、BLE 配对/发送、PC 与 Wi-Fi 管理、构建烧录与限制。
-- [PC 工具说明](tools/pc/README.md)、[网页前端说明](firmware/main/web/README.md)、[BLE 模块说明](firmware/main/ble/README.md)。
-- [首轮问题原文](docs/requirements/00-首轮确认问题.md)。
-- [开发记录 2026-12-31](docs/development-log/2026-12-31.md)。
-- [实现规格 M0–M3](docs/design/04-实现规格-M0-M3.md)：硬件引脚、加密存储格式、管理协议、网页安全约束与模块分工。
-- [固件说明](firmware/README.md)、[最终构建日志归档](docs/development-log/evidence/fw_build_final5.log)、[验证证据说明](docs/development-log/evidence/README.md)。
-- 源码：`firmware/`（ESP-IDF 固件）、`tools/pc/`（Python/Tkinter PC 工具）、`tests/`（主机侧测试：保险库/BLE/UI/PC/网页）。
-
-## 验证结果（2026-12-31，主机/构建与实机初检）
-
-- 固件：ESP-IDF 5.4.1 `idf.py build` 最新成功（含 m04591 请求头上限 2048 与鉴权移除 getpeername 修复），0 警告 0 错误；bin `0x1603A0`=1,442,720 字节（此前 m04293 网页鉴权修复版为 0x160550=1,443,152 字节，含 m03872 A+B 内存优化与串口停止超时回收补丁的版本为 0x160170=1,442,160 字节）；bootloader 0x5160（36%）；A+B 优化后静态 DRAM 224,592/321,296 字节（69.9%，余 96,704），`.bss` 106,336B（行缓冲移入堆，较前减少 6,136B），见 [A+B 构建日志](docs/development-log/evidence/hw-memopt-build.log)、[体积记录](docs/development-log/evidence/hw-memopt-size.txt) 与 [回收补丁构建日志](docs/development-log/evidence/hw-memopt-reap-build.log) 与 [网页鉴权修复构建日志](docs/development-log/evidence/hw-wifi-unauth-build.log)，以及 [请求头/鉴权修复构建日志](docs/development-log/evidence/hw-wifi-header-build.log)。
-- 保险库主机测试：503 checks 通过；断电/写失败注入恢复套件 66 次（48 注入失败 + 18 干净完成，18 组）通过（使用主机测试桩，不代表真实 mbedTLS/实机）；含新增“清空凭据”原子性与失败注入用例。
-- UI 主机桩：全流程走查（建库/清库、首页、详情、表单/键盘、生成器、蓝牙、管理、设置、关于、清空凭据）与 160×80 截图，修复了对话框默认取消可被短按中键绕过、列表重叠等问题；`regress_02084.py`、`regress_clear_creds.py`、`regress_cyclic_nav.py`（12 组首尾循环）与 `regress_03316.py`（6 项清除入口迁移与错误码）回归通过；发送序列主机单测 `TEST_EXIT=0`（[运行日志](docs/development-log/evidence/ble-send-seq-02644-run.log)）。
-- PC 工具：`Ran 99 tests in 23.792s — OK`（[pc-tests-wifi-unauth.log](docs/development-log/evidence/pc-tests-wifi-unauth.log)）；网页：Node 13 项全过、无头 Chrome mock 109 项断言通过（[web-node-tests-wifi-unauth.log](docs/development-log/evidence/web-node-tests-wifi-unauth.log)、[web-smoke-wifi-unauth.log](docs/development-log/evidence/web-smoke-wifi-unauth.log)）；UI 四组回归此前通过（[ui-regress-memopt.log](docs/development-log/evidence/ui-regress-memopt.log)），本次未改 UI。
-- **实机初检（非完整验收）**：2026-12-31 已先擦除 vault 区再完整烧录 COM5，修复启动重复初始化 SPI2 后启动无 panic；用户 m01891 照片确认屏幕点亮、文字方向与布局正常、五向键可操作并进入搜索页；发现反显后改为 INVON 并 `app-flash`，颜色待确认。PC 串口打开已实测不再复位；m02084 三项修复、“清空凭据”、m02644 修复版与 m03247/m03316 版（错误码/阶段显示、清除保险库入口迁到解锁菜单）已 `app-flash`（未擦 vault），启动日志正常；用户 m02644/m02084 等修复已复测 OK。用户 m03796 复现 Wi‑Fi 管理仍失败并上报错误码：`阶段=启动网页服务 错误码=0xB008 (ESP_ERR_HTTPD_TASK) heap=3112 largest=2048`，根因是 SoftAP 启动后堆仅约 4KB，HTTPD 14,336B 任务栈创建失败，按用户 m03872 实施 A+B 内存优化；固件 0x160170 已 `app-flash` 成功（仅 app、未擦 vault、未烧 eFuse），启动日志正常、开机不再常驻串口管理任务，初始堆较优化前 +6,144B；用户 m04293 随后确认 Wi‑Fi 热点与网页服务已能开启，但网页提示“当前客户端未获授权”。已定位为旧 `peer_allowed()` 依赖 AP/DHCP 事件缓存，首个 HTTP 请求可能被直接 403；改为首个请求时用 `esp_wifi_ap_get_sta_list()` 绑定并校验当前唯一关联 STA 的 MAC，补充绑定/拒绝日志，移除 IP 缓存依赖。用户 m04591 随后反馈网页提示 `Header fields are too long`；实机日志显示浏览器请求头超过 `CONFIG_HTTPD_MAX_REQ_HDR_LEN=512` 被 httpd 直接 431，进入处理器的请求又因 `getpeername()` 失败被拒。已移除 `getpeername()` 依赖并改为仅按唯一关联 STA MAC 鉴权，`CONFIG_HTTPD_MAX_REQ_HDR_LEN` 512→2048 并加静态断言；最新固件 0x1603A0=1,442,720B 已 23:01 `app-flash` 成功（仅 app、未擦 vault、未烧 eFuse），启动日志正常、ELF SHA 一致，待用户复测网页。BLE 配对与三动作发送、真实 PC 管理命令往返、SoftAP/网页、长按与完整导航、容量与耗时等仍待实机验收；不得把主机或构建通过当作实机通过。
-
-## 当前闸门与下一步
-
-- 用户已于 2026-12-31 批准总体方案第 11 节六项，全部按推荐执行；批准记录见 [总体方案](docs/design/01-总体方案.md)第 11 节。
-- 用户审核通过 [用户交互行为文档 v1](docs/design/03-用户交互行为.md) 后，批准直接实现 M0–M3；已通过 Timeline 讨论 `note-60fafb270f875066` 通知继续实机验收，首次擦除 vault 并完整烧录、后续 `app-flash` 均已完成。当前**实机验收进行中**：用户已复测 m02084/m02644 等修复 OK；Wi‑Fi 管理错误码 0xB008 已定位为内存不足，按 m03872 实施 A+B 优化并烧录后，用户 m04293 确认热点与网页服务可开启；网页 403“当前客户端未获授权”已修复，随后按 m04591 修复请求头上限 512→2048 与 `getpeername()` 误拒并烧录 0x1603A0，待用户复测网页完整功能；仍待确认反显颜色、“清空凭据”实机操作、PC 真实命令往返/备份恢复、BLE Windows/Android 配对与三动作、长按/完整导航、容量与耗时；M4（eFuse 加固、其他布局/系统、TOTP）不实施。
-- 实现选择：首版 UI 使用旧工程自研 gfx + 精简中文字库（非 LVGL），屏幕为 Air10X 0.96 寸 ST7735S 160×80；已记录在实现规格与进度文档。
-- 代码开始实施后，按 [实现进度](docs/development-log/实现进度.md) 持续记录已实现、已写未验证、未实现、阻塞和下一步；未验证不标记为已实现。
-- 安全加固 C 目前只完成评估，未烧写任何 eFuse；未来实施前需单独取得用户明确同意并准备第二块板。
-
-## 目录
-
-| 目录 | 用途 |
+| 部件 | 本项目采用 |
 | --- | --- |
-| `docs/requirements/` | 需求、范围、确认记录与问题清单 |
-| `docs/design/` | 总体方案、安全评估、交互行为、硬件适配与接口设计 |
-| `docs/reference/` | 官方资料、参考代码与来源说明 |
-| `docs/development-log/` | 开发记录、实现进度、决策、测试与问题复盘 |
-| `firmware/` | ESP-IDF 5.4.1 设备固件（M0–M3 代码完成；`firmware/build/` 为构建产物） |
-| `tools/` | Python/Tkinter PC 管理工具（M2 代码完成，主机测试通过） |
-| `docs/user-guide/` | 使用说明初稿（含 BLE 配对、录入、PC/Wi-Fi 管理、首次迁移、故障排查，待实机核对） |
-| `tests/` | 主机侧自动化测试（vault/BLE 逻辑/UI/PC/网页）；实机验收记录持续补入实现进度文档 |
+| 主控 | 合宙 ESP32-C3-CORE（ESP32-C3 v0.3、4 MB Flash、BLE） |
+| 屏幕 | Air10X 扩展板 0.96 寸 ST7735S，160×80 横屏，SPI2 20 MHz |
+| 按键 | 五向键：上/下选择，左/右切换或调整，中键短按确认，长按返回；顶层长按锁定 |
+| 连接 | USB 供电与 CH343 串口（UART0，115200 8N1）；没有电池或 USB HID 功能 |
 
-## 已归档参考资料
+板端为深色中文 UI，凭据列表只显示标题与账号摘要，进入详情后才会在明确操作或 10 秒超时范围内显示密码。普通文字可含中文，**密码与键盘输入仅支持可打印 ASCII，发送时只保证 English (US) 布局**；板端搜索也只能输入 ASCII 关键字，中文查询请使用 PC 或网页。菜单、列表、对话框等可选择项首尾循环，危险操作默认选中取消。
 
-- [ESP32-C3 核心板资料](docs/reference/hardware/esp32c3-core/README.md)：LuatOS 板卡说明、两版原理图、尺寸图与图片。
-- [Air10X 屏幕扩展板资料](docs/reference/hardware/air10x-lcd-2672/source.md)：官方原理图压缩包、解压文件、网页截图与限制说明，附带 [文件校验和](docs/reference/hardware/air10x-lcd-2672/SHA256SUMS.txt)。
-- [研究辅助记录](docs/reference/hardware/air10x-lcd-2672/research/README.md)：COM5 只读日志采集脚本与已脱敏的会话查询辅助脚本，仅作研究用途，不是产品代码。
-- 临时研究目录的官方资料与脚本已并入项目并校验（15 个文件 SHA-256 全部通过），临时目录已清理。
+## 三个管理入口
+
+### 板端五向键
+
+首次上电通过屏幕键盘设置 12–64 位主密码，之后解锁进入“全部 / 收藏 / 搜索 / 菜单”四个标签。菜单包含新建凭据、密码生成器、蓝牙键盘、管理入口、设置、清空凭据、清除保险库与锁定。自动锁定默认 120 秒，可设为 30/60/120/300/600 秒；锁定会清除内存中的明文与密钥，并关闭正在运行的管理会话。
+
+![PC 串口管理工具：记录列表、详情与加密备份入口（合成演示数据）](docs/user-guide/manual-assets/pc_main.png)
+
+### PC 串口管理工具
+
+Windows 上的 Python 3.10+ / Tkinter 工具，通过 USB 串口管理设备。先在板端解锁并进入“管理入口 → PC 串口管理”，再在工具中选择串口并连接。它支持凭据管理、密码生成、加密备份下载（`.pmsv`）、恢复、CSV 预览导入和冲突跳过；不会导出整库明文，也不接收主密码。退出工具、设备锁定或关闭管理后会话结束。
+
+![Wi‑Fi 网页管理：板端已解锁会话与凭据列表（合成演示数据）](docs/user-guide/manual-assets/web_list.png)
+
+### Wi‑Fi 网页管理
+
+板端解锁后手动开启独立 2.4 GHz WPA2 SoftAP（`PM-` 开头，默认地址 `http://192.168.4.1`，无互联网），用手机或电脑浏览器访问。静态资源全部内嵌在固件中，不依赖 CDN；首个 HTTP 请求绑定唯一的关联客户端，后续请求校验 MAC 与每次会话的令牌。网页在板端锁定、空闲超时或手动关闭后立即失效；断电不会自动开启热点。
+
+## 安全设计
+
+- **密钥与记录加密**：主密码经 PBKDF2-HMAC-SHA256（默认 100,000 次）派生 KEK，包裹随机 256 位 DEK；每条记录使用 AES-256-GCM 和随机 96 位 nonce，记录头纳入 AAD。修改主密码只需重新包裹 DEK。
+- **原子存储**：vault 分区采用双超级块、双槽与原子提交，支持断电恢复、写失败注入测试和压实。首版索引固定 1,024 条，是当前实现限制，不等同于无上限。
+- **锁定与失败等待**：解锁失败从等待 2 秒起递增，单次上限 30 秒；成功后清零。锁定时停止 BLE 发送、关闭 PC/Wi‑Fi 管理并清空明文。
+- **忘记主密码**：无法解锁，锁定页没有清除入口；只能按开发说明用串口擦除 `vault` 分区后重建。已有加密备份仍需原主密码。仍记得主密码、只想清空时，可在解锁后的菜单执行“清除保险库”。
+- **BLE 配对**：首选 LE Secure Connections + MITM Passkey（6 位配对码，120 秒窗口）；对端只能降级时显示风险并默认取消；Just Works 或无法认证的连接被拒绝。
+- **尚未实施的加固**：M4 的 Secure Boot、Flash 加密和其他键盘布局、TOTP 均未实施。项目从未烧写 eFuse，当前是实用级防护，不宣称防高级物理攻击。
+
+## 快速上手
+
+完整操作见[使用说明书（Word）](docs/user-guide/ESP32-C3硬件密码管理器使用说明书-v1.0.docx)、[使用说明书（PDF）](docs/user-guide/ESP32-C3硬件密码管理器使用说明书-v1.0.pdf)或[使用说明初稿](docs/user-guide/使用说明-初稿.md)。
+
+### 构建与烧录固件
+
+需要 ESP-IDF 5.4.1，目标 `esp32c3`。在 `firmware/` 目录执行：
+
+```powershell
+idf.py build
+idf.py -p COM5 app-flash
+```
+
+从设备原有固件首次迁移时，旧的 factory 镜像会落到新划分的 `vault` 区，需在完整烧录前擦除该区域一次：
+
+```powershell
+python -m esptool --chip esp32c3 -p COM5 erase_region 0x210000 0x1c0000
+idf.py -p COM5 flash
+```
+
+首次完整烧录之后只使用 `app-flash` 或 `flash` 升级，**不要再次擦除 vault**。烧录前关闭占用串口的 PC 工具。存储布局与构建细节见[固件说明](firmware/README.md)。
+
+### 运行 PC 工具
+
+```powershell
+python -m pip install pyserial
+python tools\pc\main.py
+```
+
+先在板端开启 PC 串口管理，再在工具里选择串口连接。协议、界面与限制见[PC 工具说明](tools/pc/README.md)。
+
+### 使用网页管理
+
+在板端解锁后进入“管理入口 → Wi‑Fi 网页管理”，用手机或电脑连接屏幕显示的热点，浏览器访问 `http://192.168.4.1`。前端与安全约束见[网页前端说明](firmware/main/web/README.md)。
+
+## 当前验证到哪一步
+
+截至 2026-12-31，M0–M3 代码已落盘，PC、网页、保险库、BLE 逻辑和板端 UI 均有主机侧验证，ESP-IDF 5.4.1 完整构建为 0 警告 0 错误。板端实机已确认能够点亮、显示中文、用五向键进入搜索页，修正了 SPI2 重复初始化和 ST7735S 反显，PC 工具打开串口不再触发复位。后续修复涉及发送序列、循环导航、错误码显示、管理入口迁移、HTTP socket 上限、客户端绑定与请求头长度，最新已烧录的记录为 `0x1603A0`。
+
+**尚未闭环的实机项目**：反显修复后的颜色与对比度、BLE 在 Windows/Android 上的完整配对与三动作输入、真实 PC 管理命令与备份恢复、Wi‑Fi 网页完整增删改查、恢复后锁定、容量与解锁耗时。主机测试、构建成功或启动日志正常都不能替代这些验收。具体证据与限制见[实现进度](docs/development-log/实现进度.md)和[证据说明](docs/development-log/evidence/README.md)。
+
+## 项目结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `firmware/` | ESP-IDF 固件：加密保险库、BLE HID、ST7735S 驱动、自研 gfx 与中文字库、板端 UI、串口管理与 SoftAP 网页服务 |
+| `tools/pc/` | Python/Tkinter PC 串口管理工具 |
+| `tests/` | 主机侧自动化测试与 UI 主机桩截图；`tests/ui/shots/` 为 160×80 模拟界面 |
+| `docs/design/` | 总体方案、安全评估、交互行为与 M0–M3 实现规格 |
+| `docs/requirements/` | 首轮确认问题与需求基线 |
+| `docs/development-log/` | 开发记录、实现进度、公开版脱敏说明与验证证据 |
+| `docs/user-guide/` | 说明书、生成脚本与配图 |
+| `docs/reference/` | 归档的板卡与扩展板资料，保留原文件，不纳入文档改写 |
+
+## 文档入口
+
+- [实现进度](docs/development-log/实现进度.md)：已实现、已写未验证、未实现、遗留实机项与证据索引。
+- [需求基线 v1.1](docs/requirements/01-需求基线-v1.md)：首轮需求与开发期新增限制。
+- [总体技术方案 v1](docs/design/01-总体方案.md)与[用户交互行为 v1](docs/design/03-用户交互行为.md)：已批准的路线与交互基线。
+- [安全评估与加固结论](docs/design/02-安全评估与加固结论.md)：D1 边界与 M4 加固评估。
+- [实现规格 M0–M3](docs/design/04-实现规格-M0-M3.md)：存储格式、引脚、协议、网页约束与模块分工。
+- [开发记录 2026-12-31](docs/development-log/2026-12-31.md)、[公开版脱敏说明](docs/development-log/公开版脱敏说明.md)。
+- 模块说明：[固件](firmware/README.md)、[BLE HID](firmware/main/ble/README.md)、[板端 UI](firmware/main/ui/README.md)、[网页前端](firmware/main/web/README.md)、[PC 工具](tools/pc/README.md)。
+- [旧版根 README 原文](docs/README-v1.0-原始版.md)：2027-01-01 重写前的版本，原样保存作追溯。
+
+## 已知限制与后续方向
+
+1. 首版只支持可打印 ASCII 密码与 English (US) 键盘布局，不提供中文/Emoji 密码或剪贴板自动填充；发送前需把光标放到目标输入框，中途取消可能留下已输入的部分字符。
+2. 索引固定 1,024 条，字段长度与单条明文大小均有上限；实际可用条数、写耗时与锁定耗时尚未在实机上系统测量。
+3. Wi‑Fi 管理是受控本地入口，不是公网服务；开启管理时 BLE 暂停，锁定或关闭后恢复。
+4. M4 尚未授权实施：Secure Boot v2、Flash 加密、更多系统/布局与 TOTP 都留待后续评估。
+5. 中文字库由系统微软雅黑生成，对外分发或商用前应核对字体许可，必要时改用开源字体重新生成；`docs/reference/` 的第三方资料也不在本项目 GPL 授权范围内。
 
 ## 许可证
 
-本项目原创代码、文档、配图与固件镜像采用 GNU General Public License v3.0（SPDX：`GPL-3.0-only`），许可证全文见 [LICENSE](LICENSE)。
-
-`docs/reference/` 中归档的厂商 PDF、原理图、KiCad 工程、截图和压缩包等第三方资料版权归各自权利人所有，不属于上述原创内容授权范围，其原文件可能包含厂商本机路径且未附明确分发许可；如需再分发，请自行核对并取得相应许可。
-
-界面点阵字库由开发环境中的系统微软雅黑字形生成；若公开分发或商用，请先核对原字体许可，必要时改用开源字体重新生成。
-
-## 公开版脱敏说明
-
-本仓库公开版已对真实设备/客户端 MAC、可识别的演示账号与本机工作路径做脱敏，并重写了 V1.0 提交与标签（公开历史不含替换前的旧提交对象）。设备与操作流程未因此改变；占位符、替换范围及保留项见 [公开版脱敏说明](docs/development-log/公开版脱敏说明.md)。
+本项目原创代码、文档、配图与固件镜像采用 [GNU General Public License v3.0（GPL-3.0-only）](LICENSE)。`docs/reference/` 中归档的厂商资料版权归原权利人所有，可能包含本机路径且未附明确再分发许可，再分发前请自行核对；详见[公开版脱敏说明](docs/development-log/公开版脱敏说明.md)。

@@ -1,5 +1,5 @@
 /*
- * ESP32-C3 密码管理器 · M3 网页管理前端
+ * ESP32-C3硬件密码管理器 · M3 网页管理前端
  * 纯 HTML/CSS/JS，无构建、无外部依赖；所有凭据只保存在当前页面的内存中。
  * 协议：同源 POST /api/cmd（application/json），请求头 X-PM-Token 来自 meta[name=pm-token]。
  * 本文件前半部分是可在 Node 中直接测试的纯函数，后半部分是页面控制器。
