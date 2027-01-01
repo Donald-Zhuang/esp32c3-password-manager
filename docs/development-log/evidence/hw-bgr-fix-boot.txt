@@ -1,0 +1,97 @@
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fcd5820,len:0x1574
+load:0x403cc710,len:0xc30
+load:0x403ce710,len:0x2f64
+entry 0x403cc71a
+I (32) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (32) boot: compile time Dec 31 2026 17:20:52
+I (32) boot: chip revision: v0.3
+I (32) boot: efuse block revision: v1.1
+I (36) boot.esp32c3: SPI Speed      : 40MHz
+I (40) boot.esp32c3: SPI Mode       : DIO
+I (44) boot.esp32c3: SPI Flash Size : 4MB
+I (47) boot: Enabling RNG early entropy source...
+I (52) boot: Partition Table:
+I (55) boot: ## Label            Usage          Type ST Offset   Length
+I (61) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (67) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (74) boot:  2 factory          factory app      00 00 00010000 00200000
+I (80) boot:  3 vault            Unknown data     01 40 00210000 001c0000
+I (87) boot: End of partition table
+I (90) esp_image: segment 0: paddr=00010020 vaddr=3c0e0020 size=6d8e8h (448744) map
+I (196) esp_image: segment 1: paddr=0007d910 vaddr=3fc99400 size=02708h (  9992) load
+I (198) esp_image: segment 2: paddr=00080020 vaddr=42000020 size=d5cc8h (875720) map
+I (391) esp_image: segment 3: paddr=00155cf0 vaddr=3fc9bb08 size=012e8h (  4840) load
+I (392) esp_image: segment 4: paddr=00156fe0 vaddr=40380000 size=193a8h (103336) load
+I (420) esp_image: segment 5: paddr=00170390 vaddr=50000200 size=0001ch (    28) load
+I (428) boot: Loaded app from partition at offset 0x10000
+I (428) boot: Disabling RNG early entropy source...
+I (439) cpu_start: Unicore app
+I (447) cpu_start: Pro cpu start user code
+I (447) cpu_start: cpu freq: 160000000 Hz
+I (447) app_init: Application information:
+I (447) app_init: Project name:     esp32c3_password_manager
+I (453) app_init: App version:      1
+I (456) app_init: Compile time:     Dec 31 2026 22:58:43
+I (461) app_init: ELF file SHA256:  2f2197ad7...
+I (466) app_init: ESP-IDF:          v5.4.1-dirty
+I (470) efuse_init: Min chip rev:     v0.3
+I (474) efuse_init: Max chip rev:     v1.99
+I (478) efuse_init: Chip rev:         v0.3
+I (482) heap_init: Initializing. RAM available for dynamic allocation:
+I (488) heap_init: At 3FCB6D50 len 000092B0 (36 KiB): RAM
+I (493) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (499) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (505) heap_init: At 5000021C len 00001DCC (7 KiB): RTCRAM
+I (511) spi_flash: detected chip: mxic
+I (514) spi_flash: flash io: dio
+I (517) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (523) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (530) coexist: coex firmware version: e727207
+I (534) coexist: coexist rom version 9387209
+I (538) main_task: Started on CPU0
+I (538) main_task: Calling app_main()
+I (558) pm_app: 设备 7610，固件 0.1.0-m3，保险库 存在
+I (558) BLE_INIT: BT controller compile version [d74042a]
+I (568) BLE_INIT: Bluetooth MAC: 02:00:00:00:00:12
+I (568) phy_init: phy_version 1200,2b7123f9,Feb 18 2025,15:22:21
+I (608) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+I (688) ble_hid: BLE HID 初始化完成（设备名 ESP-PWM，已保存 2 个绑定目标）
+I (688) pp: pp rom version: 9387209
+I (688) net80211: net80211 rom version: 9387209
+I (698) wifi:wifi driver task: 3fcd2b58, prio:23, stack:6656, core=0
+I (698) wifi:wifi firmware version: 79fa3f41ba
+I (708) wifi:wifi certification version: v7.0
+I (708) wifi:config NVS flash: enabled
+I (708) wifi:config nano formatting: disabled
+I (708) wifi:Init data frame dynamic rx buffer num: 8
+I (718) wifi:Init static rx mgmt buffer num: 5
+I (718) wifi:Init management short buffer num: 32
+I (728) wifi:Init dynamic tx buffer num: 8
+I (728) wifi:Init static tx FG buffer num: 2
+I (728) wifi:Init static rx buffer size: 1600
+I (738) wifi:Init static rx buffer num: 4
+I (738) wifi:Init dynamic rx buffer num: 8
+I (748) wifi_init: rx ba win: 6
+I (748) wifi_init: accept mbox: 6
+I (748) wifi_init: tcpip mbox: 32
+I (748) wifi_init: udp mbox: 6
+I (758) wifi_init: tcp mbox: 6
+I (758) wifi_init: tcp tx win: 5760
+I (758) wifi_init: tcp rx win: 5760
+I (768) wifi_init: tcp mss: 1440
+I (768) wifi_init: WiFi IRAM OP enabled
+I (768) wifi_init: WiFi RX IRAM OP enabled
+I (778) gpio: GPIO[6]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0
+I (788) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0
+I (1358) st7735: ST7735S 屏已初始化（160x80 横屏, SPI2 20MHz mode3, MADCTL=0x68, gap=1,26）
+I (1358) gpio: GPIO[4]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0
+I (1358) gpio: GPIO[5]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0
+I (1368) gpio: GPIO[8]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0
+I (1378) gpio: GPIO[9]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0
+I (1388) gpio: GPIO[13]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0
+I (1398) keys: 5 向键已初始化（上拉，低电平有效）：LEFT=5 RIGHT=9 UP=8 DOWN=13 CENTER=4

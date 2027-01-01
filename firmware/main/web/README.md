@@ -126,7 +126,7 @@ node tests\web\smoke.mjs
 
 ## 已知限制与说明
 
-- 截至 2026-12-31 22:40 尚未完成真机与浏览器完整联调；协议与 `firmware/main/mgmt/command.c` 的真实实现对齐，并用模拟设备做端到端验证。固件已烧录并启动，用户 m04293 确认 SoftAP 与网页服务已能开启，但首个网页请求被旧鉴权误拒（403“当前客户端未获授权”）；已修复：首个 HTTP 请求时按当前唯一关联 STA 的 MAC 绑定并校验（不依赖 AP/DHCP 事件缓存）。用户 m04591 复测时浏览器提示 `Header fields are too long`；实机日志显示 `CONFIG_HTTPD_MAX_REQ_HDR_LEN=512` 使现代浏览器约 600–1000B 的请求头被 httpd 直接返回 431，且进入处理器的请求因 `getpeername()` 失败被拒。已将 `CONFIG_HTTPD_MAX_REQ_HDR_LEN` 提高到 2048（静态断言）、移除 `getpeername()` 调用；最新镜像 0x1603A0 已烧录并启动正常，Node 13 项与无头 Chrome 109 项断言通过，待用户在真机浏览器复测网页列表/增删改查与退出恢复。
+- 截至 2026-12-31 22:40 尚未完成真机与浏览器完整联调；协议与 `firmware/main/mgmt/command.c` 的真实实现对齐，并用模拟设备做端到端验证。固件已烧录并启动，用户 m04293 确认 SoftAP 与网页服务已能开启，但首个网页请求被旧鉴权误拒（403“当前客户端未获授权”）；已修复：首个 HTTP 请求时按当前唯一关联 STA 的 MAC 绑定并校验（不依赖 AP/DHCP 事件缓存）。用户 m04591 复测时浏览器提示 `Header fields are too long`；实机日志显示 `CONFIG_HTTPD_MAX_REQ_HDR_LEN=512` 使现代浏览器约 600–1000B 的请求头被 httpd 直接返回 431，且进入处理器的请求因 `getpeername()` 失败被拒。已将 `CONFIG_HTTPD_MAX_REQ_HDR_LEN` 提高到 2048（静态断言）、移除 `getpeername()` 调用；当时最新镜像 0x1603A0 已烧录并启动正常；随后 2027-01-01 的颜色修正版 0x1603D0 也已烧录并启动正常，但网页真机复测仍未进行。Node 13 项与无头 Chrome 109 项断言通过，待用户在真机浏览器复测网页列表/增删改查与退出恢复。
 - 页面依赖现代浏览器的 `fetch`、`AbortController`、`TextEncoder`/`TextDecoder`、`crypto.getRandomValues`、原生 `<dialog>` 与 `FileReader`。浏览器不支持原生 dialog 时部分交互不可用。
 - JavaScript 字符串与对象无法保证物理内存立即擦除；会话结束/取消时通过清空引用、覆盖可变字节数组、关闭对话框并清空 DOM 来最小化残留，实际物理回收取决于浏览器引擎与垃圾回收。
 - CSV 预览最多展示前 300 条逐行明细、结果最多展示前 500 条逐行结果（统计数字与导入写入覆盖全部数据）；避免一次性渲染超大表格。

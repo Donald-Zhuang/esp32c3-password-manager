@@ -1,6 +1,6 @@
 # 验证证据说明
 
-本目录保存无法由纯文本复现的关键证据摘录；较长的测试输出保存在对应测试目录的 README 或测试源码中。所有时间均为 2026-12-31（Asia/Shanghai）。
+本目录保存无法由纯文本复现的关键证据摘录；较长的测试输出保存在对应测试目录的 README 或测试源码中。除特别注明外，时间均为 2026-12-31（Asia/Shanghai）；2027-01-01 新增的屏幕颜色修正证据为当日时间。
 
 公开版说明（2027-01-01）：本目录日志中的真实 MAC 已替换为文档占位值，本机路径已替换为 `«REPO»`、`«IDF_TOOLS_PATH»` 等占位符；替换范围见 [公开版脱敏说明](../公开版脱敏说明.md)。
 
@@ -57,6 +57,9 @@
 | `hw-wifi-header-app-flash.log` | m04591 修复版 COM5 `app-flash` 日志（Wrote 1442720 bytes / 818232 compressed at 0x00010000，Hash verified，Hard resetting via RTS pin，Done；仅写 app，未擦 vault、未烧 eFuse） | lead 烧录 |
 | `hw-wifi-header-boot.txt` | m04591 修复版复位后 8 秒启动日志（97 行 4,117 字符，rst POWERON，boot:0xc，ELF SHA 前缀 `3de84c024` 与构建 ELF 一致）：ST7735S 与五向键各初始化一次，BLE 已保存 2 个绑定目标，无 panic/abort/Backtrace，无 `pm_serial` 启动行；BIN SHA256 `7B762098A93079304671C66D39928DE8F9C07234785102AACFFA3FE174C6CA9D` | lead 用 `tests/hardware/capture_boot.py` 采集 |
 | `web-node-tests-header.log`、`web-smoke-header.log` | m04591 修复版 Node 13 项通过、无头 Chrome 冒烟 109 项断言通过 | lead 复跑 |
+| `hw-bgr-fix-build.log` | 2027-01-01 ST7735S 颜色顺序修正版 ESP-IDF 5.4.1 构建日志（28 行，路径与 MAC 已按公开版占位符脱敏）：[4/9] 重编 `drivers/st7735.c` 并链接，`Project build complete`，0 警告/错误；bin 0x1603D0=1,442,768B，app 余 0x9fc30（31%）、bootloader 0x5160（36% 余） | lead 在 `firmware/` 执行 `idf.py build` |
+| `hw-bgr-fix-app-flash.log` | 颜色修正版 COM5 `app-flash` 日志（77 行）：Wrote 1442768 bytes (818229 compressed) at 0x00010000 in 24.2 seconds，Hash of data verified，Hard resetting via RTS pin，Done；仅写 app，未擦 vault、未烧 eFuse | lead 执行 `idf.py -p COM5 app-flash` |
+| `hw-bgr-fix-boot.txt` | 颜色修正版复位后 6 秒设备日志（5,342B、97 行，rst POWERON，boot:0xf，ELF SHA 前缀 `2f2197ad7` 与构建 ELF 一致）：ST7735S 打印 `MADCTL=0x68, gap=1,26`，ST7735S 与五向键各初始化一次，无 panic/abort/看门狗；用户 m06794 随后确认颜色显示正确 | lead 用只读串口脚本采集，证据表只保留设备输出（采集脚本的 `BYTES=`/`HAS_*` 检查行不归档） |
 
 其他验证入口（未归档长输出，可复现）：
 
@@ -71,6 +74,8 @@
 
 用户 m04293 随后确认 Wi‑Fi 热点与网页服务已能开启，但网页提示“当前客户端未获授权”。已修复网页客户端绑定（首个 HTTP 请求按当前唯一关联 STA 的 MAC 绑定，不依赖事件/IP 缓存）并烧录镜像 0x160550。
 
-用户 m04591 复测提示 `Header fields are too long`。实机日志确认 `CONFIG_HTTPD_MAX_REQ_HDR_LEN=512` 导致请求头被 httpd 直接返回 431，且 `getpeername()` 失败误拒；已将请求头上限提高到 2048（静态断言）并移除 `getpeername()` 调用。最新镜像 0x1603A0 已 app-flash 并启动正常（ELF SHA 一致、无 panic），Web 13 项/Chrome 109 断言通过，待用户复测网页完整功能。真实管理命令/BLE 与“清空凭据”等实机操作仍待用户验收。
+用户 m04591 复测提示 `Header fields are too long`。实机日志确认 `CONFIG_HTTPD_MAX_REQ_HDR_LEN=512` 导致请求头被 httpd 直接返回 431，且 `getpeername()` 失败误拒；已将请求头上限提高到 2048（静态断言）并移除 `getpeername()` 调用。当时最新镜像 0x1603A0 已 app-flash 并启动正常（ELF SHA 一致、无 panic），Web 13 项/Chrome 109 断言通过，待用户复测网页完整功能（后续颜色修正版 0x1603D0 见下）。真实管理命令/BLE 与“清空凭据”等实机操作仍待用户验收。
+
+2027-01-01：完成产品显示名统一后，用户反馈蓝色强调被显示为橙色；确认 ST7735S 面板为 BGR 顺序，`MADCTL` 由 0x60 改为 0x68 并保留 INVON，镜像 0x1603D0=1,442,768B 已 `app-flash`（仅 app、未擦 vault、未烧 eFuse）并启动正常（ELF SHA 前缀 `2f2197ad7` 与构建一致），用户 m06794 确认颜色显示正确。
 
 详细状态与剩余验收项见 [实现进度](../实现进度.md)。

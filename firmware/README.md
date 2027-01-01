@@ -35,7 +35,7 @@ cd '«REPO»/firmware'
 idf.py build
 ```
 
-烧录与实机测试：用户已通过 Timeline 讨论 `note-60fafb270f875066` 通知继续；2026-12-31 已先在 COM5 擦除 vault 区并完整烧录，修复启动重复初始化 SPI2 后多次 `app-flash`（未再擦 vault）。m03247/m03316 版（错误码/阶段显示、清除入口迁移）已 `app-flash` 成功，启动日志见 `docs/development-log/evidence/hw-error-code-boot.txt`。后续的 0x160170、0x160550、0x1603A0 三个镜像均为仅 app 的 `app-flash`（未擦 vault、未烧 eFuse），启动正常；Wi‑Fi 管理“开启失败”已取得实机错误码 0xB008（SoftAP 后堆不足，HTTPD 14336B 栈创建失败），用户 m03872 批准 A+B 内存优化；A（串口管理按需创建/释放）与 B（HTTPD 栈 8192）已实现并烧录，随后补充串口停止超时后的非阻塞回收补丁（`mgmt_serial_reap_stopped()`，防止恢复备份等耗时命令期间退出/锁定后 PC 管理无法再开启），镜像 0x160170=1,442,160B 已约 22:00 app-flash，开机不再出现串口管理任务；用户 m04293 确认 Wi‑Fi 热点与网页服务已能开启，但网页提示“当前客户端未获授权”，已修复网页鉴权（首个 HTTP 请求按当前唯一关联 STA 的 MAC 绑定，不依赖事件/IP 缓存），镜像 0x160550=1,443,152B 已 22:34 app-flash。用户 m04591 反馈网页访问提示 `Header fields are too long`；日志显示请求头超过 `CONFIG_HTTPD_MAX_REQ_HDR_LEN=512` 被 httpd 直接返回 431，且进入处理器的请求因 `getpeername()` 在有效 fd 上失败被拒。已移除 `getpeername()` 调用，仅用 `esp_wifi_ap_get_sta_list()` 的唯一 STA MAC 绑定/校验，并将 `CONFIG_HTTPD_MAX_REQ_HDR_LEN` 提高到 2048（静态断言）。最新镜像 0x1603A0=1,442,720B 已 23:01 app-flash，待用户复测网页。日常升级只执行 `idf.py -p COM5 app-flash`，不要擦 vault、不要烧写 eFuse；烧录前确认 COM5 未被 PC 工具占用。
+烧录与实机测试：用户已通过 Timeline 讨论 `note-60fafb270f875066` 通知继续；2026-12-31 已先在 COM5 擦除 vault 区并完整烧录，修复启动重复初始化 SPI2 后多次 `app-flash`（未再擦 vault）。m03247/m03316 版（错误码/阶段显示、清除入口迁移）已 `app-flash` 成功，启动日志见 `docs/development-log/evidence/hw-error-code-boot.txt`。后续的 0x160170、0x160550、0x1603A0 三个镜像均为仅 app 的 `app-flash`（未擦 vault、未烧 eFuse），启动正常；Wi‑Fi 管理“开启失败”已取得实机错误码 0xB008（SoftAP 后堆不足，HTTPD 14336B 栈创建失败），用户 m03872 批准 A+B 内存优化；A（串口管理按需创建/释放）与 B（HTTPD 栈 8192）已实现并烧录，随后补充串口停止超时后的非阻塞回收补丁（`mgmt_serial_reap_stopped()`，防止恢复备份等耗时命令期间退出/锁定后 PC 管理无法再开启），镜像 0x160170=1,442,160B 已约 22:00 app-flash，开机不再出现串口管理任务；用户 m04293 确认 Wi‑Fi 热点与网页服务已能开启，但网页提示“当前客户端未获授权”，已修复网页鉴权（首个 HTTP 请求按当前唯一关联 STA 的 MAC 绑定，不依赖事件/IP 缓存），镜像 0x160550=1,443,152B 已 22:34 app-flash。用户 m04591 反馈网页访问提示 `Header fields are too long`；日志显示请求头超过 `CONFIG_HTTPD_MAX_REQ_HDR_LEN=512` 被 httpd 直接返回 431，且进入处理器的请求因 `getpeername()` 在有效 fd 上失败被拒。已移除 `getpeername()` 调用，仅用 `esp_wifi_ap_get_sta_list()` 的唯一 STA MAC 绑定/校验，并将 `CONFIG_HTTPD_MAX_REQ_HDR_LEN` 提高到 2048（静态断言）。0x1603A0=1,442,720B 已 23:01 app-flash，待用户复测网页；2027-01-01 将 `ST7735_MADCTL_LANDSCAPE` 从 0x60 改为 0x68（MX|MV|BGR）并保留 INVON，颜色修正镜像 0x1603D0=1,442,768B 已 app-flash（仅 app、未擦 vault、未烧 eFuse）并自动复位启动正常，用户 m06794 确认颜色显示正确。日常升级只执行 `idf.py -p COM5 app-flash`，不要擦 vault、不要烧写 eFuse；烧录前确认 COM5 未被 PC 工具占用。
 
 ### 首次从旧待办固件迁移（重要）
 
@@ -43,7 +43,7 @@ idf.py build
 
 ## 主机侧验证
 
-- 固件完整构建（含嵌入网页资源）见 `docs/development-log/实现进度.md` 的量测记录；m03872 A+B 优化版构建/烧录/启动日志为 `docs/development-log/evidence/hw-memopt-build.log`、`hw-memopt-size.txt`、`hw-memopt-app-flash.log`、`hw-memopt-boot.txt`，主机回归证据 `pc-tests-memopt.log`、`web-node-tests-memopt.log`、`web-smoke-memopt.log`、`ui-regress-memopt.log`；随后串口停止超时回收补丁（镜像 0x160170）见 `hw-memopt-reap-build.log`、`hw-memopt-reap-app-flash.log`、`hw-memopt-reap-boot.txt`；m04293 网页鉴权修复（镜像 0x160550）见 `hw-wifi-unauth-build.log`、`hw-wifi-unauth-app-flash.log`、`hw-wifi-unauth-boot.txt`；最新 m04591 请求头上限/鉴权修复（镜像 0x1603A0）见 `hw-wifi-header-build.log`、`hw-wifi-header-app-flash.log`、`hw-wifi-header-boot.txt` 与网页回归 `web-node-tests-header.log`、`web-smoke-header.log`；此前 m03247/m03316 版见 `hw-error-code-*`。
+- 固件完整构建（含嵌入网页资源）见 `docs/development-log/实现进度.md` 的量测记录；m03872 A+B 优化版构建/烧录/启动日志为 `docs/development-log/evidence/hw-memopt-build.log`、`hw-memopt-size.txt`、`hw-memopt-app-flash.log`、`hw-memopt-boot.txt`，主机回归证据 `pc-tests-memopt.log`、`web-node-tests-memopt.log`、`web-smoke-memopt.log`、`ui-regress-memopt.log`；随后串口停止超时回收补丁（镜像 0x160170）见 `hw-memopt-reap-build.log`、`hw-memopt-reap-app-flash.log`、`hw-memopt-reap-boot.txt`；m04293 网页鉴权修复（镜像 0x160550）见 `hw-wifi-unauth-build.log`、`hw-wifi-unauth-app-flash.log`、`hw-wifi-unauth-boot.txt`；m04591 请求头上限/鉴权修复（镜像 0x1603A0）见 `hw-wifi-header-build.log`、`hw-wifi-header-app-flash.log`、`hw-wifi-header-boot.txt` 与网页回归 `web-node-tests-header.log`、`web-smoke-header.log`；2027-01-01 颜色修正（镜像 0x1603D0）见 `hw-bgr-fix-build.log`、`hw-bgr-fix-app-flash.log`、`hw-bgr-fix-boot.txt`；此前 m03247/m03316 版见 `hw-error-code-*`。
 - 保险库/重启崩溃/管理命令/网页前端/PC 工具的主机测试位于 `tests/`，不占用串口、不访问实机。
 - UI 界面走查用独立主机桩渲染（证据在 `tests/ui/`），**不等同于屏幕/按键实机验证**。
 
@@ -51,6 +51,6 @@ idf.py build
 
 - 当前只实现 M0–M3：M4（eFuse 安全启动/Flash 加密、其它系统与键盘布局、TOTP）不做。
 - 索引上限 1024 条（`IDX_MAX`）；BLE 只输出 ASCII；仅 US 布局。
-- 屏幕驱动为 ST7735S 专用初始化（160×80，xoffset=1/yoffset=26 来自官方 Air10X 方向 2 示例；实机反显后初始化用 INVON）；旧工程 1.47 寸 ST7789V3 是另一块屏，不能在实物上混用。显示方向与基本布局已由用户照片初检，反显修复后的颜色/对比度、长按与按键手感、BLE、PC/网页和容量耗时仍待实机验收确认。
+- 屏幕驱动为 ST7735S 专用初始化（160×80，xoffset=1/yoffset=26 来自官方 Air10X 方向 2 示例；`MADCTL=0x68`（MX|MV|BGR）并保留 `INVON`）；旧工程 1.47 寸 ST7789V3 是另一块屏，不能在实物上混用。显示方向、基本布局与颜色已由用户确认，长按与按键手感、BLE、PC/网页和容量耗时仍待实机验收确认。
 - 内存限制：ESP32-C3 静态 DRAM 已占约 71.8%，SoftAP 启动后堆余量不足以再创建 14,336B HTTPD 任务（0xB008）；因此串口管理任务/UART 驱动改为按需创建并在关闭/锁定时释放（A），HTTPD 栈降为 8192（B）。开发期新增需求与限制见 `docs/requirements/01-需求基线-v1.md` 第 7 节。
 - 菜单“清空凭据”仅删除全部凭据，保留主密码、设置、蓝牙绑定；危险确认默认取消、不可恢复。不要对用户现有 vault 执行清空测试，除非用户明确同意。

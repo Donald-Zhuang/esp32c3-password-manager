@@ -29,8 +29,9 @@
 #define LCD_CS_GPIO    7
 #define LCD_RST_GPIO  10
 
-/* ST7735S landscape: MY|MV, RGB order (bit3=0). */
-#define ST7735_MADCTL_LANDSCAPE 0x60
+/* ST7735S landscape: MX|MV plus BGR panel order (bit3=1). The BGR bit only
+ * swaps red and blue in the panel; it does not change scan direction or layout. */
+#define ST7735_MADCTL_LANDSCAPE 0x68
 #define ST7735_XOFFSET 1
 #define ST7735_YOFFSET 26
 
@@ -100,7 +101,9 @@ void st7735_init(void)
 
     esp_lcd_panel_dev_config_t panel_config = {0};
     panel_config.reset_gpio_num = LCD_RST_GPIO;
-    panel_config.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB;
+    /* The Air10X panel is BGR-ordered. The custom init below sets BGR via
+     * MADCTL=0x68; keep this field consistent for the panel driver handle. */
+    panel_config.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR;
     panel_config.data_endian = LCD_RGB_DATA_ENDIAN_BIG;
     panel_config.bits_per_pixel = 16;
     panel_config.flags.reset_active_high = 0;
@@ -129,7 +132,9 @@ void st7735_init(void)
     lcd_cmd(0xC4, (const uint8_t[]){ 0x8A, 0xEE }, 2);
     lcd_cmd(0xC5, (const uint8_t[]){ 0x0E }, 1);
     /* Air10X 扩展板实机照片（2026-12-31）显示：此前 INVOFF 让设计中的深色主题
-     * 显示成亮底蓝字，面板实际需要反显。INVON 后与设计配色一致。 */
+     * 显示成亮底蓝字，面板实际需要反显。只开 INVON 时暗色底和亮色文字恢复，
+     * 但蓝色强调变成橙色（2027-01-01 实机反馈）；MADCTL 改为 0x68 补上 BGR
+     * 位后，反显与红蓝顺序同时正确。 */
     lcd_cmd(0x21, NULL, 0); /* INVON */
     lcd_cmd(0x3A, (const uint8_t[]){ 0x05 }, 1); /* 16-bit RGB565 */
     lcd_cmd(0xE0, (const uint8_t[]){ 0x02, 0x1C, 0x07, 0x12, 0x37, 0x32, 0x29, 0x2D,
