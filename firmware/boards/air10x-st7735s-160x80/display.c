@@ -1,16 +1,9 @@
-/* ST7735S display driver for the Air10X expansion board 0.96" 160x80 panel.
+/* ST7735S display adapter for the Air10X expansion board (160x80, no scaling).
  *
- * The panel is a plain ST7735S (not the 1.47" ST7789V3 of the old project).
- * Initialization uses the 18-command sequence captured from the earlier
- * working ST7735S firmware log (SWRESET, SLPOUT, B1-B4, C0-C5, INVOFF, COLMOD,
- * E0/E1 gamma, NORON, DISPON). Geometry follows the official LuatOS Air10X
- * demo: w=160, h=80, direction=2 (landscape), xoffset=1, yoffset=26.
- *
- * esp_lcd_new_panel_st7789() is used only as a RAMWR/window helper: it issues
- * CASET/RASET/RAMWR for draw_bitmap(). Its own init sequence is never called;
- * all controller setup below is ST7735S-specific. No ST7789-only register is
- * used. This keeps the flush/DMA path identical to the proven board code. */
-#include "st7735.h"
+ * The controller is an ST7735S; esp_lcd_new_panel_st7789() is used only as a
+ * RAMWR/window helper. All controller setup below is ST7735S-specific and was
+ * verified on the Air10X board, including INVON and MADCTL=0x68 (BGR). */
+#include "drivers/display.h"
 
 #include "driver/spi_master.h"
 #include "esp_lcd_panel_io.h"
@@ -23,27 +16,16 @@
 
 #include <stdlib.h>
 
-#define LCD_SCLK_GPIO  2
-#define LCD_MOSI_GPIO  3
-#define LCD_DC_GPIO    6
-#define LCD_CS_GPIO    7
-#define LCD_RST_GPIO  10
+_Static_assert(BOARD_UI_WIDTH == BOARD_PANEL_WIDTH && BOARD_UI_HEIGHT == BOARD_PANEL_HEIGHT,
+              "Air10X display does not scale");
+_Static_assert(BOARD_UI_SCALE == 1 && BOARD_UI_X_OFFSET == 0 && BOARD_UI_Y_OFFSET == 0,
+              "Air10X UI fills the panel 1:1");
 
-/* ST7735S landscape: MX|MV plus BGR panel order (bit3=1). The BGR bit only
- * swaps red and blue in the panel; it does not change scan direction or layout. */
-#define ST7735_MADCTL_LANDSCAPE 0x68
-#define ST7735_XOFFSET 1
-#define ST7735_YOFFSET 26
-
-static const char *TAG = "st7735";
+static const char *TAG = "board";
 
 static esp_lcd_panel_io_handle_t s_io;
 static esp_lcd_panel_handle_t s_panel;
 static SemaphoreHandle_t s_flush_sem;
-/* No separate transmit buffer: st7735_flush() byte-swaps the caller's frame
- * buffer in place. Keeping the frame buffer as the only 25.6 KB copy saves
- * DRAM, which is scarce once Wi-Fi + BLE + HTTP server stacks are active.
- * Callers must wait for st7735_wait_flush() before redrawing. */
 
 static bool IRAM_ATTR on_color_trans_done(esp_lcd_panel_io_handle_t io,
                                           esp_lcd_panel_io_event_data_t *edata,
@@ -64,7 +46,7 @@ static void lcd_cmd(uint8_t cmd, const uint8_t *data, size_t len)
     ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(s_io, cmd, data, len));
 }
 
-void st7735_init(void)
+void display_init(void)
 {
     s_flush_sem = xSemaphoreCreateBinary();
     if (s_flush_sem == NULL) {
@@ -73,23 +55,20 @@ void st7735_init(void)
     }
 
     spi_bus_config_t bus_config = {
-        .sclk_io_num = LCD_SCLK_GPIO,
-        .mosi_io_num = LCD_MOSI_GPIO,
+        .sclk_io_num = BOARD_LCD_SCLK_GPIO,
+        .mosi_io_num = BOARD_LCD_MOSI_GPIO,
         .miso_io_num = -1,
         .quadwp_io_num = -1,
         .quadhd_io_num = -1,
-        .max_transfer_sz = ST7735_WIDTH * ST7735_HEIGHT * sizeof(uint16_t),
+        .max_transfer_sz = BOARD_PANEL_WIDTH * BOARD_PANEL_HEIGHT * sizeof(uint16_t),
     };
     ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &bus_config, SPI_DMA_CH_AUTO));
 
     esp_lcd_panel_io_spi_config_t io_config = {
-        .cs_gpio_num = LCD_CS_GPIO,
-        .dc_gpio_num = LCD_DC_GPIO,
-        /* Mode 3 was used by the proven ESP32-C3 board builds. 20 MHz keeps
-         * signal integrity over dupont leads; the panel only needs 25.6 KB
-         * per frame, so 20 MHz still gives ~10 ms full-frame transfers. */
-        .spi_mode = 3,
-        .pclk_hz = 20 * 1000 * 1000,
+        .cs_gpio_num = BOARD_LCD_CS_GPIO,
+        .dc_gpio_num = BOARD_LCD_DC_GPIO,
+        .spi_mode = BOARD_LCD_SPI_MODE,
+        .pclk_hz = BOARD_LCD_SPI_HZ,
         .trans_queue_depth = 10,
         .on_color_trans_done = on_color_trans_done,
         .user_ctx = NULL,
@@ -100,17 +79,17 @@ void st7735_init(void)
                                             &io_config, &s_io));
 
     esp_lcd_panel_dev_config_t panel_config = {0};
-    panel_config.reset_gpio_num = LCD_RST_GPIO;
-    /* The Air10X panel is BGR-ordered. The custom init below sets BGR via
-     * MADCTL=0x68; keep this field consistent for the panel driver handle. */
+    panel_config.reset_gpio_num = BOARD_LCD_RST_GPIO;
+#if BOARD_LCD_BGR
     panel_config.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR;
+#else
+    panel_config.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB;
+#endif
     panel_config.data_endian = LCD_RGB_DATA_ENDIAN_BIG;
     panel_config.bits_per_pixel = 16;
     panel_config.flags.reset_active_high = 0;
     ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(s_io, &panel_config, &s_panel));
 
-    /* Hardware reset: ST7735S needs >= 10 us after RESX high before commands;
-     * use 150 ms total settle like the old working firmware. */
     ESP_ERROR_CHECK(esp_lcd_panel_reset(s_panel));
     vTaskDelay(pdMS_TO_TICKS(150));
 
@@ -119,7 +98,7 @@ void st7735_init(void)
     lcd_cmd(0x11, NULL, 0); /* SLPOUT */
     vTaskDelay(pdMS_TO_TICKS(255));
 
-    lcd_cmd(0x36, (const uint8_t[]){ ST7735_MADCTL_LANDSCAPE }, 1);
+    lcd_cmd(0x36, (const uint8_t[]){ BOARD_LCD_MADCTL }, 1);
 
     lcd_cmd(0xB1, (const uint8_t[]){ 0x01, 0x2C, 0x2D }, 3);
     lcd_cmd(0xB2, (const uint8_t[]){ 0x01, 0x2C, 0x2D }, 3);
@@ -131,10 +110,7 @@ void st7735_init(void)
     lcd_cmd(0xC3, (const uint8_t[]){ 0x8A, 0x2A }, 2);
     lcd_cmd(0xC4, (const uint8_t[]){ 0x8A, 0xEE }, 2);
     lcd_cmd(0xC5, (const uint8_t[]){ 0x0E }, 1);
-    /* Air10X 扩展板实机照片（2026-12-31）显示：此前 INVOFF 让设计中的深色主题
-     * 显示成亮底蓝字，面板实际需要反显。只开 INVON 时暗色底和亮色文字恢复，
-     * 但蓝色强调变成橙色（2027-01-01 实机反馈）；MADCTL 改为 0x68 补上 BGR
-     * 位后，反显与红蓝顺序同时正确。 */
+    /* 实机确认：Air10X 玻璃需反显；BGR 顺序由 MADCTL bit3 修正。 */
     lcd_cmd(0x21, NULL, 0); /* INVON */
     lcd_cmd(0x3A, (const uint8_t[]){ 0x05 }, 1); /* 16-bit RGB565 */
     lcd_cmd(0xE0, (const uint8_t[]){ 0x02, 0x1C, 0x07, 0x12, 0x37, 0x32, 0x29, 0x2D,
@@ -144,27 +120,29 @@ void st7735_init(void)
     lcd_cmd(0x13, NULL, 0); /* NORON */
     lcd_cmd(0x29, NULL, 0); /* DISPON */
 
-    ESP_ERROR_CHECK(esp_lcd_panel_set_gap(s_panel, ST7735_XOFFSET, ST7735_YOFFSET));
-    ESP_LOGI(TAG, "ST7735S 屏已初始化（160x80 横屏, SPI2 20MHz mode3, MADCTL=0x%02X, gap=%d,%d）",
-             ST7735_MADCTL_LANDSCAPE, ST7735_XOFFSET, ST7735_YOFFSET);
+    ESP_ERROR_CHECK(esp_lcd_panel_set_gap(s_panel, BOARD_LCD_X_OFFSET, BOARD_LCD_Y_OFFSET));
+    ESP_LOGI(TAG, "%s 已初始化（ST7735S %dx%d 横屏, SPI2 20MHz mode3, MADCTL=0x%02X, gap=%d,%d）",
+             BOARD_NAME, BOARD_PANEL_WIDTH, BOARD_PANEL_HEIGHT, BOARD_LCD_MADCTL,
+             BOARD_LCD_X_OFFSET, BOARD_LCD_Y_OFFSET);
 }
 
-esp_err_t st7735_flush(uint16_t *framebuffer)
+esp_err_t display_flush(uint16_t *framebuffer)
 {
     if (framebuffer == NULL) {
         return ESP_ERR_INVALID_ARG;
     }
-    const size_t n = (size_t)ST7735_WIDTH * ST7735_HEIGHT;
+    /* ST7735S expects big-endian RGB565. Swap the logical frame in place to
+     * avoid a second 25.6 KB buffer; the caller redraws every pixel later. */
+    const size_t n = (size_t)BOARD_UI_WIDTH * BOARD_UI_HEIGHT;
     for (size_t i = 0; i < n; ++i) {
         uint16_t v = framebuffer[i];
         framebuffer[i] = (uint16_t)((v >> 8) | (v << 8));
     }
-    /* Drain a stale completion from a previous frame before starting a new one. */
     xSemaphoreTake(s_flush_sem, 0);
-    return esp_lcd_panel_draw_bitmap(s_panel, 0, 0, ST7735_WIDTH, ST7735_HEIGHT, framebuffer);
+    return esp_lcd_panel_draw_bitmap(s_panel, 0, 0, BOARD_PANEL_WIDTH, BOARD_PANEL_HEIGHT, framebuffer);
 }
 
-bool st7735_wait_flush(uint32_t timeout_ms)
+bool display_wait_flush(uint32_t timeout_ms)
 {
     return xSemaphoreTake(s_flush_sem, pdMS_TO_TICKS(timeout_ms)) == pdTRUE;
 }

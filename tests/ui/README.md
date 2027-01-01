@@ -1,13 +1,13 @@
 # 板端 UI 主机桩（tests/ui）
 
-不依赖 ESP-IDF 或任何硬件的 UI 走查工具：用最小桩实现替代 FreeRTOS / app / vault / BLE / ST7735 驱动，直接编译**真实的** `firmware/main/ui/ui.c`、`firmware/main/gfx/gfx.c`、`firmware/main/fonts/fonts.c`，把 160×80 RGB565 帧缓冲导出为 PNG，并通过脚本注入按键/时间/桩状态来检查每个页面与交互流程。
+不依赖 ESP-IDF 或任何硬件的 UI 走查工具：用最小桩实现替代 FreeRTOS / app / vault / BLE / 板级显示与按键驱动，直接编译**真实的** `firmware/main/ui/ui.c`、`firmware/main/gfx/gfx.c`、`firmware/main/fonts/fonts.c`，把 160×80 RGB565 帧缓冲导出为 PNG，并通过脚本注入按键/时间/桩状态来检查每个页面与交互流程。它只覆盖共用的 160×80 逻辑界面，不区分具体板卡。
 
 ## 目录
 
 | 文件 | 说明 |
 |---|---|
-| `harness.c` | 最小 C 运行时（memcpy/strlen/vsnprintf/malloc 等，无 CRT 依赖）+ `app_*` / `vault_*` / `ble_hid_*` / `st7735_*` / `keys_*` 桩 + 导出给驱动的 `harness_*` 接口；`#include "ui.c"` |
-| `stub/` | 替代头文件：`freertos/FreeRTOS.h`、`freertos/task.h`、`esp_err.h`、`esp_log.h`、`esp_random.h`、`esp_timer.h` 及 `stdint.h/string.h/...` 最小声明（`-nostdinc` 编译用） |
+| `harness.c` | 最小 C 运行时（memcpy/strlen/vsnprintf/malloc 等，无 CRT 依赖）+ `app_*` / `vault_*` / `ble_hid_*` / 显示 `display_init/display_flush/display_wait_flush` / `keys_*` 桩 + 导出给驱动的 `harness_*` 接口；`#include "ui.c"` |
+| `stub/` | 替代头文件：`board_config.h`（只定义 `BOARD_UI_WIDTH/HEIGHT` 为 160×80）、`freertos/FreeRTOS.h`、`freertos/task.h`、`esp_err.h`、`esp_log.h`、`esp_random.h`、`esp_timer.h` 及 `stdint.h/string.h/...` 最小声明（`-nostdinc` 编译用） |
 | `build.ps1` | 调 MinGW gcc/ld 编译并链接出 `ui_harness.dll`（32 位） |
 | `drive.ps1` | 32 位 Windows PowerShell 通过 C# `DllImport` 加载 DLL 并按脚本逐行执行命令 |
 | `drive.py` | Python 驱动：`run([...])` 执行脚本命令，把 `.raw`（160×80 RGB565）转成 4 倍放大 PNG；提供 `K()/S()/Shot()` 与键值常量 |
@@ -68,7 +68,7 @@ python tests/ui/smoke.py
 
 ## 限制与未验证项（主机桩）
 
-- 桩只覆盖 UI 状态机与真实 gfx/字库的 160×80 渲染；**不验证**真实 ST7735 驱动时序、按键驱动消抖/长按 700ms（`KEY_LONG_MS`）、Flash 写入耗时、看门狗、真实 BLE 配对/发送时序、App 管理入口启停与 Wi-Fi 信息刷新。
+- 桩只覆盖 UI 状态机与真实 gfx/字库的 160×80 渲染；**不验证**任何板级的真实屏幕时序与缩放、按键驱动消抖/长按 700ms（`KEY_LONG_MS`）、Flash 写入耗时、看门狗、真实 BLE 配对/发送时序、App 管理入口启停与 Wi-Fi 信息刷新。
 - `vault_fault` 错误页未在主机上单独截图（桩的 fault 入口与正常解锁路径耦合，主要在源码层检查）；真实故障恢复需上板验证。
 - 生成器结果行在列表宽度下过长时会被 `gfx_text_fit` 截断加省略号（设计预期，发送/编辑动作仍使用完整结果）。
 - 运行依赖 `ui.c` 的静态内部变量名（`harness.c` 通过 `#include "ui.c"` 访问）；改动 ui.c 内部状态命名时需同步调整 harness 中相应引用。

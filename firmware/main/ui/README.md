@@ -1,11 +1,11 @@
-# 板端 UI 说明（160×80 ST7735S / Air10X 扩展板）
+# 板端 UI 说明（160×80 逻辑界面）
 
-本目录是 ESP32-C3硬件密码管理器的板端中文界面：`ui.h` 只暴露 `void ui_start(void)`；`ui.c` 自建一个 UI 任务，轮询按键、维护全部屏幕状态机并驱动 ST7735 刷新；`../fonts/` 是专用中文字库（由 `../../tools/gen_fonts.py` 生成）。
+本目录是 ESP32-C3硬件密码管理器的板端中文界面：`ui.h` 只暴露 `void ui_start(void)`；`ui.c` 自建一个 UI 任务，轮询按键、维护全部屏幕状态机并调用板级显示接口刷新；`../fonts/` 是专用中文字库（由 `../../tools/gen_fonts.py` 生成）。同一份界面代码供 Air10X（ST7735S 160×80，原生输出）与 ESP32-C3 CORE + ST7789V3（320×172，2 倍最近邻放大）两块板使用，差异放在 [板级配置](../../boards/README.md)。
 
 ## 1. 显示与布局
 
-- 面板：0.96 寸 ST7735S，**横屏 160×80**，RGB565 单帧缓冲（ui.c 内 `s_fb[ST7735_WIDTH * ST7735_HEIGHT]`）。
-- 只用 `drivers/st7735.h` 的 `ST7735_WIDTH` / `ST7735_HEIGHT` 与 `st7735_init()` / `st7735_flush(fb)` / `st7735_wait_flush(ms)`，不硬编码宽高；`main.c` 负责 `st7735_init()`，ui 只在首次绘制时等待 flush 完成。
+- 逻辑面板：**横屏 160×80**，RGB565 单帧缓冲（ui.c 内 `s_fb[GFX_WIDTH * GFX_HEIGHT]`，由 `gfx.h` 的 `_Static_assert` 约束为 160×80）。
+- 只使用 `drivers/display.h` 的 `display_init()` / `display_flush(fb)` / `display_wait_flush(ms)` 与 board_config.h 中的 `BOARD_UI_*` 尺寸，不硬编码物理屏宽高；`main.c` 负责 `display_init()`，UI 在重绘前等待上一帧 flush 完成。具体屏幕、偏移、字节序与缩放由所选板目录的 `display.c` 实现。
 - 屏幕分区（px）：
   | 区域 | y 范围 | 字体 | 用途 |
   |---|---|---|---|
@@ -87,11 +87,10 @@
 - `app.h`：`app_get_info`、`app_tick`、`app_notify_activity`、`app_unlock`、`app_lock`、`app_unlock_wait_remaining_s`、`app_verify_password`、`app_change_password`、`app_create_vault`、`app_destroy_vault`（清库统一走此接口，不直接调 vault_destroy）、`app_retry_init`、`app_mgmt_start`/`app_mgmt_stop`、`app_set_lock_timeout_s`、`app_keyboard_layout_id`（"US"）。
 - `core/vault.h`：`vault_index_get` / `vault_read_at` / `vault_get` / `vault_put` / `vault_delete` / `vault_set_favorite` / `vault_compact` / `vault_capacity_*` / `vault_password_valid` / `vault_count`；损坏索引项（`corrupt`）在列表占位、详情页给出错误页且不提供编辑/发送。
 - `ble/ble_hid.h`：`ble_hid_get_status`（轮询 `pairing_active/pair_remaining_s/pair_result/pair_downgrade_pending/send_result/send_step/send_total`）、`ble_hid_pairing_start/cancel/confirm_downgrade`、`ble_hid_send_begin/send_cancel`、`ble_hid_list_targets/set_current/reconnect/forget`。
-- 未在板上实测：160×80 ST7735 驱动的刷新方向/时序、真实按键手感与 30ms 轮询下的长按/连发、BLE 配对的真实倒计时与降级提示时机、管理入口由 App 真正启停及 Wi-Fi 信息更新、Flash 写入耗时与看门狗表现，均需后续上板验证。
+- 主机桩不验证真实屏幕时序、按键手感、BLE 配对/发送、管理入口启停、Flash 写入与看门狗。实机已验证项目与待确认项按板卡记在[实现进度](../../../docs/development-log/实现进度.md)，不在此重复维护。
 
 ## 6. 验证方式
 
 - 主机侧无硬件走查：`tests/ui/`（说明见 `tests/ui/README.md`）用桩实现 app/vault/ble/FreeRTOS，直接编译真实 `ui.c` + `gfx.c` + `fonts.c`，把 160×80 RGB565 帧缓冲导出 PNG，逐屏检查布局与按键流程。已覆盖：解锁/建库/清库、四个标签、详情信息/操作、表单/键盘/符号页/Shift、生成器显示超时、蓝牙目标/配对/结果、发送确认/进度/取消/结果、管理入口 PC/Wi-Fi、设置（自动锁/布局/改密/存储整理/关于）、错误与等待提示。
 - 字库检查：`python firmware/tools/check_glyphs.py --rebuild` 通过（460 码点 × 4 字体，磁盘 fonts.c/h 与生成器输出逐字节一致）。
-- 已按用户恢复通知完成烧录与启动，但实机 UI 仍待逐项验收；未烧写 eFuse。
 - 2026-12-31 m02644：所有可选择菜单/列表/选项改为 `cycle_i()` 首尾循环（文本滚动、Wi‑Fi 信息滚动与生成器长度 8..64 保留边界）；`tests/ui/regress_cyclic_nav.py` 覆盖 12 组首尾循环并全部通过。

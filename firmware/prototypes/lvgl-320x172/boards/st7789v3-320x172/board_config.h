@@ -1,0 +1,26 @@
+/* Board profile: ESP32-C3 CORE + 1.47" ST7789V3 320x172 module. */
+#pragma once
+
+#define BOARD_NAME "ESP32-C3 CORE ST7789V3 320x172"
+#define BOARD_ID   "st7789v3-320x172"
+#define BOARD_WIDTH  320
+#define BOARD_HEIGHT 172
+
+#define BOARD_LCD_SCLK_GPIO  2
+#define BOARD_LCD_MOSI_GPIO  3
+#define BOARD_LCD_DC_GPIO    6
+#define BOARD_LCD_CS_GPIO    7
+#define BOARD_LCD_RST_GPIO  10
+#define BOARD_LCD_SPI_MODE   3
+#define BOARD_LCD_SPI_HZ     (20 * 1000 * 1000)
+#define BOARD_LCD_MADCTL     0x70
+#define BOARD_LCD_X_OFFSET   0
+#define BOARD_LCD_Y_OFFSET  34
+#define BOARD_LCD_BGR        0
+#define BOARD_LCD_BIG_ENDIAN 0
+
+#define BOARD_KEY_LEFT_GPIO    1
+#define BOARD_KEY_RIGHT_GPIO   0
+#define BOARD_KEY_UP_GPIO     13
+#define BOARD_KEY_DOWN_GPIO   19
+#define BOARD_KEY_CENTER_GPIO 18

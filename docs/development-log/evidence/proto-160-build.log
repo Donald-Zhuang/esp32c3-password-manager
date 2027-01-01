@@ -1,0 +1,10 @@
+（节选：以下为 160×80 原型完整构建日志的关键行，其余为 CMake/ninja 正常进度输出）
+
+总共 3442 行，warning/error 匹配 0 条。
+
+-- 原型板级配置: st7735s-160x80 («REPO»/firmware/prototypes/lvgl-320x172/boards/st7735s-160x80)
+-- Project sdkconfig file «REPO»/firmware/prototypes/lvgl-320x172/sdkconfig
+-- Project sdkconfig file «REPO»/firmware/prototypes/lvgl-320x172/sdkconfig
+Generated «REPO»/firmware/prototypes/lvgl-320x172/build/st7735s-160x80/esp32c3_lvgl_prototype.bin
+Project build complete. To flash, run:
+or from the "«REPO»\firmware\prototypes\lvgl-320x172\build\st7735s-160x80" directory

@@ -24,14 +24,14 @@
 #include "core/vault.h"
 #include "ble/ble_hid.h"
 #include "drivers/keys.h"
-#include "drivers/st7735.h"
+#include "drivers/display.h"
 #include "gfx/gfx.h"
 #include "fonts.h"
 
 /* ------------------------------ 样式与布局 ------------------------------ */
-/* 面板为 160x80 ST7735（逻辑坐标由驱动旋转为横屏 160 宽 x 80 高）。 */
-#define SCR_W ST7735_WIDTH
-#define SCR_H ST7735_HEIGHT
+/* 逻辑界面为 160x80；物理屏尺寸、旋转、缩放与留边由板级显示适配层处理。 */
+#define SCR_W BOARD_UI_WIDTH
+#define SCR_H BOARD_UI_HEIGHT
 #define HDR_H 15
 #define BODY_Y 15
 #define BODY_BOTTOM 64
@@ -770,8 +770,8 @@ static void draw_blocking(const char *title, const char *sub)
     }
     fb_round(28, 55, 104, 4, 2, COL_ACCENT_DK);
     fb_round(28, 55, 52, 4, 2, COL_ACCENT);
-    (void)st7735_flush(s_fb);
-    (void)st7735_wait_flush(200u);
+    (void)display_flush(s_fb);
+    (void)display_wait_flush(200u);
 }
 
 /* 确认对话框：覆盖画面（含页脚），按钮默认选中左侧保护项。 */
@@ -5188,8 +5188,8 @@ static void render_if_dirty(void)
     if (!s_dirty) return;
     draw_screen();
     s_dirty = false;
-    (void)st7735_flush(s_fb);
-    (void)st7735_wait_flush(200u);
+    (void)display_flush(s_fb);
+    (void)display_wait_flush(200u);
 }
 
 static void ui_task(void *arg)

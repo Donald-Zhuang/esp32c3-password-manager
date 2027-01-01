@@ -4,12 +4,10 @@
 
 ![板端界面、PC 工具与 Wi‑Fi 网页管理概览](docs/user-guide/manual-assets/cover_hero.png)
 
-> **项目状态（2027-01-01）**：M0–M3 功能按完成记录，实机验收未闭环的项目保留为遗留项。2026-12-31 已决定先不处理这些遗留问题，完整说明见[实现进度](docs/development-log/实现进度.md)。正式名称定为“ESP32-C3硬件密码管理器”，并已同步到说明书、PC 工具窗口标题和网页页眉。2027-01-01 修正 ST7735S 屏的红蓝通道顺序（`MADCTL` 从 `0x60` 改为 `0x68`，保留 `INVON`），最新镜像为 `0x1603D0`（1,442,768 字节）；已用 `app-flash` 烧录，仅写 app、未擦 vault、未烧 eFuse。用户 m06794 已确认实机暗底与蓝色强调显示正确。
-
 ## 它能做什么
 
 - **离线保存凭据**：标题、账号、密码、网址、标签、备注和收藏状态保存在设备 Flash 中；主密码只在设备本机输入。
-- **在板端完成日常操作**：160×80 横屏中文界面和五向键支持浏览、搜索、密码生成、少量 ASCII 编辑，以及向已配对主机发送密码、账号或“账号 + Tab + 密码 + Enter”。
+- **在板端完成日常操作**：横屏中文界面和五向键支持浏览、搜索、密码生成、少量 ASCII 编辑，以及向已配对主机发送密码、账号或“账号 + Tab + 密码 + Enter”。
 - **用 PC 或手机补充管理**：Windows PC 串口工具与内嵌 Wi‑Fi 网页提供更完整的增删改查、密码生成、加密备份与恢复、CSV 导入。两个入口都只能在设备解锁后由板端手动开启，不能解锁保险库、修改主密码或清除保险库。
 - **共用一个保险库**：板端、PC 和网页读写同一套加密存储；主密码与明文数据不发送给 PC 或网页。
 
@@ -18,8 +16,8 @@
 | 部件 | 本项目采用 |
 | --- | --- |
 | 主控 | 合宙 ESP32-C3-CORE（ESP32-C3 v0.3、4 MB Flash、BLE） |
-| 屏幕 | Air10X 扩展板 0.96 寸 ST7735S，160×80 横屏，SPI2 20 MHz |
-| 按键 | 五向键：上/下选择，左/右切换或调整，中键短按确认，长按返回；顶层长按锁定 |
+| 屏幕 | 两块板经独立板级配置支持：Air10X 扩展板 0.96 寸 ST7735S 160×80；ESP32-C3 CORE + 1.47 寸 ST7789V3 320×172（正式固件把 160×80 逻辑界面放大 2 倍显示，另有原生分辨率视觉原型） |
+| 按键 | 两块板均为五向键：上/下选择，左/右切换或调整，中键短按确认，长按返回；顶层长按锁定。引脚映射在各自板级配置中 |
 | 连接 | USB 供电与 CH343 串口（UART0，115200 8N1）；没有电池或 USB HID 功能 |
 
 板端为深色中文 UI，凭据列表只显示标题与账号摘要，进入详情后才会在明确操作或 10 秒超时范围内显示密码。普通文字可含中文，**密码与键盘输入仅支持可打印 ASCII，发送时只保证 English (US) 布局**；板端搜索也只能输入 ASCII 关键字，中文查询请使用 PC 或网页。菜单、列表、对话框等可选择项首尾循环，危险操作默认选中取消。
@@ -57,21 +55,26 @@ Windows 上的 Python 3.10+ / Tkinter 工具，通过 USB 串口管理设备。�
 
 ### 构建与烧录固件
 
-需要 ESP-IDF 5.4.1，目标 `esp32c3`。在 `firmware/` 目录执行：
+需要 ESP-IDF 5.4.1，目标 `esp32c3`。不同板型使用各自的构建目录，避免 CMake 缓存串板。在 `firmware/` 目录按硬件选择板级配置：
 
 ```powershell
-idf.py build
-idf.py -p COM5 app-flash
+$env:PM_BOARD = 'air10x-st7735s-160x80'
+idf.py -B build/air10x-st7735s-160x80 build
+idf.py -B build/air10x-st7735s-160x80 -p <端口> app-flash
+
+$env:PM_BOARD = 'esp32c3-core-st7789v3-320x172'
+idf.py -B build/esp32c3-core-st7789v3-320x172 build
+idf.py -B build/esp32c3-core-st7789v3-320x172 -p <端口> app-flash
 ```
 
 从设备原有固件首次迁移时，旧的 factory 镜像会落到新划分的 `vault` 区，需在完整烧录前擦除该区域一次：
 
 ```powershell
-python -m esptool --chip esp32c3 -p COM5 erase_region 0x210000 0x1c0000
-idf.py -p COM5 flash
+python -m esptool --chip esp32c3 -p <端口> erase_region 0x210000 0x1c0000
+idf.py -B build/<板型> -p <端口> flash
 ```
 
-首次完整烧录之后只使用 `app-flash` 或 `flash` 升级，**不要再次擦除 vault**。烧录前关闭占用串口的 PC 工具。存储布局与构建细节见[固件说明](firmware/README.md)。
+首次完整烧录之后只使用 `app-flash` 或 `flash` 升级，**不要再次擦除 vault**。烧录前关闭占用串口的 PC 工具。板级目录、切换方式与新增板步骤见[板级配置说明](firmware/boards/README.md)，存储布局与构建细节见[固件说明](firmware/README.md)。
 
 ### 运行 PC 工具
 
@@ -86,17 +89,13 @@ python tools\pc\main.py
 
 在板端解锁后进入“管理入口 → Wi‑Fi 网页管理”，用手机或电脑连接屏幕显示的热点，浏览器访问 `http://192.168.4.1`。前端与安全约束见[网页前端说明](firmware/main/web/README.md)。
 
-## 当前验证到哪一步
-
-截至 2027-01-01，M0–M3 代码已落盘，PC、网页、保险库、BLE 逻辑和板端 UI 均有主机侧验证，ESP-IDF 5.4.1 完整构建为 0 警告 0 错误。板端实机已确认能够点亮、显示中文、用五向键进入搜索页，修正了 SPI2 重复初始化和 ST7735S 反显，并进一步修正 ST7735S 的 BGR 通道顺序，用户确认颜色显示正确；PC 工具打开串口不再触发复位。后续修复涉及发送序列、循环导航、错误码显示、管理入口迁移、HTTP socket 上限、客户端绑定与请求头长度，最新已烧录的记录为 `0x1603D0`。
-
-**尚未闭环的实机项目**：BLE 在 Windows/Android 上的完整配对与三动作输入、真实 PC 管理命令与备份恢复、Wi‑Fi 网页完整增删改查、恢复后锁定、容量与解锁耗时。主机测试、构建成功或启动日志正常都不能替代这些验收。具体证据与限制见[实现进度](docs/development-log/实现进度.md)和[证据说明](docs/development-log/evidence/README.md)。
-
 ## 项目结构
 
 | 路径 | 内容 |
 | --- | --- |
-| `firmware/` | ESP-IDF 固件：加密保险库、BLE HID、ST7735S 驱动、自研 gfx 与中文字库、板端 UI、串口管理与 SoftAP 网页服务 |
+| `firmware/` | ESP-IDF 固件：加密保险库、BLE HID、板级显示与按键适配、自研 gfx 与中文字库、板端 UI、串口管理与 SoftAP 网页服务 |
+| `firmware/boards/` | 各板独立的屏参、像素偏移、颜色顺序、显示刷新与五向键引脚配置 |
+| `firmware/prototypes/` | 独立的界面原型工程，不参与正式固件构建，不改动保险库数据 |
 | `tools/pc/` | Python/Tkinter PC 串口管理工具 |
 | `tests/` | 主机侧自动化测试与 UI 主机桩截图；`tests/ui/shots/` 为 160×80 模拟界面 |
 | `docs/design/` | 总体方案、安全评估、交互行为与 M0–M3 实现规格 |
@@ -113,7 +112,8 @@ python tools\pc\main.py
 - [安全评估与加固结论](docs/design/02-安全评估与加固结论.md)：D1 边界与 M4 加固评估。
 - [实现规格 M0–M3](docs/design/04-实现规格-M0-M3.md)：存储格式、引脚、协议、网页约束与模块分工。
 - [开发记录 2026-12-31](docs/development-log/2026-12-31.md)、[公开版脱敏说明](docs/development-log/公开版脱敏说明.md)。
-- 模块说明：[固件](firmware/README.md)、[BLE HID](firmware/main/ble/README.md)、[板端 UI](firmware/main/ui/README.md)、[网页前端](firmware/main/web/README.md)、[PC 工具](tools/pc/README.md)。
+- 模块说明：[固件](firmware/README.md)、[板级配置](firmware/boards/README.md)、[BLE HID](firmware/main/ble/README.md)、[板端 UI](firmware/main/ui/README.md)、[网页前端](firmware/main/web/README.md)、[PC 工具](tools/pc/README.md)。
+- [LVGL 原生界面视觉原型](firmware/prototypes/lvgl-320x172/README.md)：两块板各自分辨率的独立演示工程、操作方式与烧录说明；不接真实保险库。
 - [旧版根 README 原文](docs/README-v1.0-原始版.md)：2027-01-01 重写前的版本，原样保存作追溯。
 
 ## 已知限制与后续方向
@@ -123,6 +123,7 @@ python tools\pc\main.py
 3. Wi‑Fi 管理是受控本地入口，不是公网服务；开启管理时 BLE 暂停，锁定或关闭后恢复。
 4. M4 尚未授权实施：Secure Boot v2、Flash 加密、更多系统/布局与 TOTP 都留待后续评估。
 5. 中文字库由系统微软雅黑生成，对外分发或商用前应核对字体许可，必要时改用开源字体重新生成；`docs/reference/` 的第三方资料也不在本项目 GPL 授权范围内。
+6. 正式固件在 320×172 屏上仍使用 160×80 逻辑界面最近邻放大，尚无原生 320×172 正式界面；`firmware/prototypes/lvgl-320x172/` 是只用于对照展示效果的独立原型，烧录它会覆盖正式固件的 app 分区（vault 不动），恢复密码管理功能需重新烧录正式固件。
 
 ## 许可证
 

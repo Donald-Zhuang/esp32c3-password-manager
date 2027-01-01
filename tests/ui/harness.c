@@ -580,11 +580,11 @@ const char *app_keyboard_layout_id(void) { return "US"; }
 const uint8_t *app_web_asset(const char *path, size_t *len, const char **mime) { (void)path; if (len) *len = 0; if (mime) *mime = "text/html"; return NULL; }
 
 /* ---------- 显示与按键桩 ---------- */
-#include "drivers/st7735.h"
+#include "drivers/display.h"
 static int g_flush_count = 0;
-void st7735_init(void) {}
-esp_err_t st7735_flush(uint16_t *fb) { (void)fb; g_flush_count++; return ESP_OK; }
-bool st7735_wait_flush(uint32_t ms) { (void)ms; return true; }
+void display_init(void) {}
+esp_err_t display_flush(uint16_t *fb) { (void)fb; g_flush_count++; return ESP_OK; }
+bool display_wait_flush(uint32_t ms) { (void)ms; return true; }
 
 #include "drivers/keys.h"
 static key_event_t g_q[64];
@@ -621,7 +621,7 @@ __declspec(dllexport) void harness_init(void) {
     g_flush_count = 0;
     app_get_info(&s_info);
     F9 = &ui_font_9r; F10 = &ui_font_10r; F11 = &ui_font_11b; F12 = &ui_font_12b;
-    st7735_init();
+    display_init();
     keys_drain();
     s_scr = SCR_BOOT; s_prev_unlocked = false;
     on_locked();

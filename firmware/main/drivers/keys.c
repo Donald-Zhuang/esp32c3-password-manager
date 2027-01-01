@@ -1,4 +1,5 @@
 #include "keys.h"
+#include "board_config.h"
 
 #include "driver/gpio.h"
 #include "esp_log.h"
@@ -16,14 +17,14 @@ static const char *TAG = "keys";
 #define KEY_LONG_MS 700
 
 /* LEFT RIGHT UP DOWN CENTER; every button switches its GPIO to GND.
- * 实物证据：COM5 上旧固件启动日志打印 LEFT=5 RIGHT=9 UP=8 DOWN=13 CENTER=4
- * （2672 屏幕扩展板的五向开关走线）。旧 README 中的 {1,0,13,19,18} 是另一套接线；
- * 如更换硬件，可用编译宏 PM_KEYS_MAP_LEGACY=1 切回旧映射做实验。 */
-#if defined(PM_KEYS_MAP_LEGACY) && PM_KEYS_MAP_LEGACY
-static const int s_pins[] = {1, 0, 13, 19, 18};
-#else
-static const int s_pins[] = {5, 9, 8, 13, 4};
-#endif
+ * Pins come from the selected board profile under firmware/boards/. */
+static const int s_pins[] = {
+    BOARD_KEY_LEFT_GPIO,
+    BOARD_KEY_RIGHT_GPIO,
+    BOARD_KEY_UP_GPIO,
+    BOARD_KEY_DOWN_GPIO,
+    BOARD_KEY_CENTER_GPIO,
+};
 static QueueHandle_t s_queue;
 
 static void emit_event(key_id_t key, key_event_type_t type)

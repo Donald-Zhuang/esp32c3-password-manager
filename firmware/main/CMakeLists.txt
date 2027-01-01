@@ -2,7 +2,7 @@ idf_component_register(
     SRCS
         "main.c"
         "app.c"
-        "drivers/st7735.c"
+        "${PM_BOARD_DIR}/display.c"
         "drivers/keys.c"
         "gfx/gfx.c"
         "fonts/fonts.c"
@@ -16,6 +16,7 @@ idf_component_register(
         "mgmt/command.c"
     INCLUDE_DIRS
         "."
+        "${PM_BOARD_DIR}"
         "drivers"
         "gfx"
         "fonts"

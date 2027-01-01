@@ -3,11 +3,14 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-/** Tiny framebuffer toolkit for the Air10X 0.96" ST7735S 160 x 80 panel.
- * Keep these in sync with ST7735_WIDTH / ST7735_HEIGHT in drivers/st7735.h;
- * numeric aliases avoid pulling ESP-IDF headers into host-side render tests. */
-#define GFX_WIDTH 160
-#define GFX_HEIGHT 80
+/** Tiny framebuffer toolkit. Rendering targets the logical UI framebuffer
+ * declared by the selected board profile (BOARD_UI_WIDTH x BOARD_UI_HEIGHT).
+ * Display scaling/letterboxing is the board display adapter's job. */
+#include "board_config.h"
+#define GFX_WIDTH BOARD_UI_WIDTH
+#define GFX_HEIGHT BOARD_UI_HEIGHT
+_Static_assert(GFX_WIDTH == 160 && GFX_HEIGHT == 80,
+               "current UI layout is drawn for a 160x80 logical framebuffer");
 
 #define GFX_RGB565(r, g, b) \
     ((uint16_t)((((uint16_t)(r) & 0xF8u) << 8) | (((uint16_t)(g) & 0xFCu) << 3) | ((uint16_t)(b) >> 3)))

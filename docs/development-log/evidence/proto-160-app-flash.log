@@ -1,0 +1,87 @@
+Executing action: app-flash
+Running ninja in directory «REPO»\firmware\prototypes\lvgl-320x172\build\st7735s-160x80
+Executing "ninja app-flash"...
+[1/2] C:\Windows\system32\cmd.exe /C "cd /D «REPO»\firmware\prototypes\lvgl-320x172\build\st7735s-160x80\esp-idf\esptool_py && «IDF_TOOLS_PATH»\python_env\idf5.4_py3.11_env\Scripts\python.exe «IDF_TOOLS_PATH»/frameworks/esp-idf-v5.4.1/components/partition_table/check_sizes.py --offset 0x8000 partition --type app «REPO»/firmware/prototypes/lvgl-320x172/build/st7735s-160x80/partition_table/partition-table.bin «REPO»/firmware/prototypes/lvgl-320x172/build/st7735s-160x80/esp32c3_lvgl_prototype.bin"
+
+esp32c3_lvgl_prototype.bin binary size 0x6b7e0 bytes. Smallest app partition is 0x200000 bytes. 0x194820 bytes (79%) free.
+
+
+[1/2] C:\Windows\system32\cmd.exe /C "cd /D «IDF_TOOLS_PATH»\frameworks\esp-idf-v5.4.1\components\esptool_py && «IDF_TOOLS_PATH»\tools\cmake\3.30.2\bin\cmake.exe -D IDF_PATH=«IDF_TOOLS_PATH»/frameworks/esp-idf-v5.4.1 -D SERIAL_TOOL=«IDF_TOOLS_PATH»/python_env/idf5.4_py3.11_env/Scripts/python.exe;;«IDF_TOOLS_PATH»/frameworks/esp-idf-v5.4.1/components/esptool_py/esptool/esptool.py;--chip;esp32c3 -D SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@app-flash_args -D WORKING_DIRECTORY=«REPO»/firmware/prototypes/lvgl-320x172/build/st7735s-160x80 -P «IDF_TOOLS_PATH»/frameworks/esp-idf-v5.4.1/components/esptool_py/run_serial_tool.cmake"
+
+esptool.py --chip esp32c3 -p COM5 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 4MB 0x10000 esp32c3_lvgl_prototype.bin
+
+esptool.py v4.8.1
+
+Serial port COM5
+
+Connecting....
+
+Chip is ESP32-C3 (QFN32) (revision v0.3)
+
+Features: WiFi, BLE
+
+Crystal is 40MHz
+
+MAC: 02:00:00:00:00:10
+
+Uploading stub...
+
+Running stub...
+
+Stub running...
+
+Changing baud rate to 460800
+
+Changed.
+
+Configuring flash size...
+
+Flash will be erased from 0x00010000 to 0x0007bfff...
+
+Compressed 440288 bytes to 278275...
+
+Writing at 0x00010000... (5 %)
+
+Writing at 0x0001a62d... (11 %)
+
+Writing at 0x0001ecaf... (17 %)
+
+Writing at 0x00025102... (23 %)
+
+Writing at 0x0002c19f... (29 %)
+
+Writing at 0x000320d0... (35 %)
+
+Writing at 0x000385e6... (41 %)
+
+Writing at 0x0003ec36... (47 %)
+
+Writing at 0x000444cd... (52 %)
+
+Writing at 0x0004972e... (58 %)
+
+Writing at 0x0004f51f... (64 %)
+
+Writing at 0x00055544... (70 %)
+
+Writing at 0x0005aeaa... (76 %)
+
+Writing at 0x0006154f... (82 %)
+
+Writing at 0x000676b4... (88 %)
+
+Writing at 0x0006e194... (94 %)
+
+Writing at 0x00074fdf... (100 %)
+
+Wrote 440288 bytes (278275 compressed) at 0x00010000 in 7.7 seconds (effective 459.2 kbit/s)...
+
+Hash of data verified.
+
+
+
+Leaving...
+
+Hard resetting via RTS pin...
+
+Done
