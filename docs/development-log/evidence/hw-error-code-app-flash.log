@@ -1,0 +1,153 @@
+Executing action: app-flash
+Running ninja in directory «REPO»\firmware\build
+Executing "ninja app-flash"...
+[1/2] C:\Windows\system32\cmd.exe /C "cd /D «REPO»\firmware\build\esp-idf\esptool_py && «IDF_TOOLS_PATH»\python_env\idf5.4_py3.11_env\Scripts\python.exe «IDF_TOOLS_PATH»/frameworks/esp-idf-v5.4.1/components/partition_table/check_sizes.py --offset 0x8000 partition --type app «REPO»/firmware/build/partition_table/partition-table.bin «REPO»/firmware/build/esp32c3_password_manager.bin"
+
+esp32c3_password_manager.bin binary size 0x15f9f0 bytes. Smallest app partition is 0x200000 bytes. 0xa0610 bytes (31%) free.
+
+
+[1/2] C:\Windows\system32\cmd.exe /C "cd /D «IDF_TOOLS_PATH»\frameworks\esp-idf-v5.4.1\components\esptool_py && «IDF_TOOLS_PATH»\tools\cmake\3.30.2\bin\cmake.exe -D IDF_PATH=«IDF_TOOLS_PATH»/frameworks/esp-idf-v5.4.1 -D SERIAL_TOOL=«IDF_TOOLS_PATH»/python_env/idf5.4_py3.11_env/Scripts/python.exe;;«IDF_TOOLS_PATH»/frameworks/esp-idf-v5.4.1/components/esptool_py/esptool/esptool.py;--chip;esp32c3 -D SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@app-flash_args -D WORKING_DIRECTORY=«REPO»/firmware/build -P «IDF_TOOLS_PATH»/frameworks/esp-idf-v5.4.1/components/esptool_py/run_serial_tool.cmake"
+
+esptool.py --chip esp32c3 -p COM5 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 4MB 0x10000 esp32c3_password_manager.bin
+
+esptool.py v4.8.1
+
+Serial port COM5
+
+Connecting....
+
+Chip is ESP32-C3 (QFN32) (revision v0.3)
+
+Features: WiFi, BLE
+
+Crystal is 40MHz
+
+MAC: 02:00:00:00:00:10
+
+Uploading stub...
+
+Running stub...
+
+Stub running...
+
+Changing baud rate to 460800
+
+Changed.
+
+Configuring flash size...
+
+Flash will be erased from 0x00010000 to 0x0016ffff...
+
+Compressed 1440240 bytes to 817032...
+
+Writing at 0x00010000... (2 %)
+
+Writing at 0x0001b151... (4 %)
+
+Writing at 0x00027e28... (6 %)
+
+Writing at 0x00033780... (8 %)
+
+Writing at 0x000458e1... (10 %)
+
+Writing at 0x00056953... (12 %)
+
+Writing at 0x0005c300... (14 %)
+
+Writing at 0x00061fef... (16 %)
+
+Writing at 0x00067c34... (18 %)
+
+Writing at 0x0006d8df... (20 %)
+
+Writing at 0x000747f3... (22 %)
+
+Writing at 0x0007da4d... (24 %)
+
+Writing at 0x00084ce6... (26 %)
+
+Writing at 0x0008b3e2... (28 %)
+
+Writing at 0x00090f22... (30 %)
+
+Writing at 0x000974ff... (32 %)
+
+Writing at 0x0009d904... (34 %)
+
+Writing at 0x000a39fb... (36 %)
+
+Writing at 0x000a9dc4... (38 %)
+
+Writing at 0x000b019c... (40 %)
+
+Writing at 0x000b7016... (42 %)
+
+Writing at 0x000be1df... (44 %)
+
+Writing at 0x000c554d... (46 %)
+
+Writing at 0x000cbe47... (48 %)
+
+Writing at 0x000d1f85... (50 %)
+
+Writing at 0x000d7e23... (52 %)
+
+Writing at 0x000ddffb... (54 %)
+
+Writing at 0x000e3fc9... (56 %)
+
+Writing at 0x000ea369... (58 %)
+
+Writing at 0x000eff2c... (60 %)
+
+Writing at 0x000f5adc... (62 %)
+
+Writing at 0x000fb73b... (64 %)
+
+Writing at 0x0010152e... (66 %)
+
+Writing at 0x0010754b... (68 %)
+
+Writing at 0x0010daed... (70 %)
+
+Writing at 0x00113f2d... (72 %)
+
+Writing at 0x0011a119... (74 %)
+
+Writing at 0x00120206... (76 %)
+
+Writing at 0x00125e29... (78 %)
+
+Writing at 0x0012b53a... (80 %)
+
+Writing at 0x00130e59... (82 %)
+
+Writing at 0x00136d3e... (84 %)
+
+Writing at 0x0013ccba... (86 %)
+
+Writing at 0x00142856... (88 %)
+
+Writing at 0x0014ae63... (90 %)
+
+Writing at 0x00151e18... (92 %)
+
+Writing at 0x0015843e... (94 %)
+
+Writing at 0x0015e3e8... (96 %)
+
+Writing at 0x0016452a... (98 %)
+
+Writing at 0x0016a65a... (100 %)
+
+Wrote 1440240 bytes (817032 compressed) at 0x00010000 in 24.1 seconds (effective 478.6 kbit/s)...
+
+Hash of data verified.
+
+
+
+Leaving...
+
+Hard resetting via RTS pin...
+
+Done

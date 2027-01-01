@@ -1,0 +1,13 @@
+# 本地构建与测试产物（不纳入版本库）
+/build/
+firmware/build/*
+!firmware/build/esp32c3_password_manager.bin
+tests/ui/build/
+firmware/main/ble/host_test/test_send_sequence.exe
+firmware/main/ble/host_test/test_send_sequence.pdb
+tests/ui/ui_harness.dll
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="pm-token" content="__PM_TOKEN__">
+  <title>密码管理器 · 网页管理</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="boot-screen" class="fullscreen-note" role="status">
+    <p class="eyebrow">ESP32-C3 密码管理器</p>
+    <h1>网页管理</h1>
+    <p id="boot-text">正在打开板端管理会话…</p>
+  </div>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="app-header">
+      <div class="brand">
+        <p class="eyebrow">ESP32-C3 密码管理器</p>
+        <h1>网页管理</h1>
+        <p class="session-chip" id="session-chip">板端已解锁的管理会话</p>
+      </div>
+      <dl class="session-facts" aria-label="会话信息">
+        <div><dt>会话类型</dt><dd>板端已解锁的管理会话</dd></div>
+        <div><dt>固件版本</dt><dd id="fact-fw">未提供</dd></div>
+        <div><dt>设备 ID</dt><dd id="fact-device">未提供</dd></div>
+        <div><dt>自动锁定</dt><dd id="fact-lock">未提供</dd></div>
+        <div><dt>记录总数</dt><dd id="fact-total">未提供</dd></div>
+        <div><dt>存储容量</dt><dd id="fact-capacity">未提供</dd></div>
+      </dl>
+      <div class="notice" role="note" aria-label="自动锁定与使用说明">
+        <strong>请留意自动锁定规则</strong>
+        <ul>
+          <li>本页只用于<strong>板端已解锁的管理会话</strong>。自动锁定由设备按空闲超时触发（当前设置：<span id="fact-lock-inline">未提供</span>），网页不能续期，也不会自动刷新或轮询。</li>
+          <li>只有实际的管理请求会推进设备上的空闲计时；一旦锁定或超时，本页未提交的表单、未完成的下载/恢复与导入内容会立即丢失，需要回到设备重新解锁并从菜单开启管理。</li>
+          <li>保存是逐条提交的，不会自动保存。解锁、主密码、开启或关闭热点、关闭管理都只能在设备上操作，本页不提供这些功能。</li>
+        </ul>
+      </div>
+    </header>
+
+    <main id="main">
+      <p id="global-status" class="sr-only" role="status" aria-live="polite"></p>
+
+      <section id="view-list" class="view" aria-labelledby="list-title">
+        <div class="section-head">
+          <h2 id="list-title">凭据列表</h2>
+          <button id="btn-new" type="button" class="btn btn-primary">新建凭据</button>
+        </div>
+        <div class="toolbar">
+          <label class="field-inline" for="search-input">搜索（标题或账号）
+            <input id="search-input" type="search" inputmode="search" autocomplete="off" placeholder="输入关键字…" maxlength="200">
+          </label>
+          <label class="field-inline" for="sort-select">排序
+            <select id="sort-select">
+              <option value="updated">最近更新（默认）</option>
+              <option value="favorite">收藏置顶，其余最近更新</option>
+              <option value="title">标题（A→Z）</option>
+            </select>
+          </label>
+          <button id="btn-refresh" type="button" class="btn">刷新列表</button>
+        </div>
+        <p id="list-summary" class="muted">正在准备列表…</p>
+        <div id="list-loading" class="state-box" hidden>正在加载全部记录摘要…</div>
+        <div id="list-error" class="state-box state-error" hidden>
+          <p id="list-error-text"></p>
+          <button id="btn-list-retry" type="button" class="btn">重试加载</button>
+        </div>
+        <div id="list-empty" class="state-box" hidden>
+          <p id="list-empty-text"></p>
+          <button id="btn-clear-search" type="button" class="btn btn-small" hidden>清除搜索</button>
+        </div>
+        <ul id="record-list" class="record-list" aria-label="凭据摘要"></ul>
+
+        <section class="maintenance" aria-labelledby="maint-title">
+          <h2 id="maint-title">备份与导入</h2>
+          <p class="muted">备份文件是加密字节；CSV 导入只在浏览器本机解析，确认后才逐条保存到设备。CSV 不提供整库明文导出。</p>
+          <div class="maint-grid">
+            <article class="card">
+              <h3>下载加密备份</h3>
+              <p>从设备读取当前加密备份并保存为 <code>.pmsv</code> 文件。文件不含可直接阅读的明文，但包含全部凭据的加密数据，请妥善保存。</p>
+              <div class="row">
+                <button id="btn-backup" type="button" class="btn">下载加密备份</button>
+                <button id="btn-backup-cancel" type="button" class="btn btn-quiet" hidden>取消下载</button>
+              </div>
+              <div id="backup-progress-wrap" class="progress-wrap" hidden>
+                <progress id="backup-progress" max="100" value="0" aria-label="备份下载进度"></progress>
+                <p id="backup-progress-text" class="muted" role="status"></p>
+              </div>
+              <p id="backup-message" class="message" role="status" hidden></p>
+            </article>
+            <article class="card">
+              <h3>从备份恢复</h3>
+              <p><strong>将替换设备上的全部凭据。</strong>提交后设备会锁定并关闭热点，需要回到设备，用<strong>创建该备份时的主密码</strong>解锁并重新进入管理。</p>
+              <div class="form-field">
+                <label for="restore-file">选择 .pmsv 备份文件</label>
+                <input id="restore-file" type="file" accept=".pmsv,application/octet-stream">
+              </div>
+              <p id="restore-message" class="message" role="status" hidden></p>
+            </article>
+            <article class="card">
+              <h3>导入 CSV</h3>
+              <p>仅在选择文件后于本机解析 UTF-8 文本，先预览映射、冲突和无效行；<strong>默认跳过冲突，不覆盖已有记录</strong>。页面不会在预览或结果中回显密码明文。</p>
+              <div class="form-field">
+                <label for="csv-file">选择 UTF-8 CSV 文件</label>
+                <input id="csv-file" type="file" accept=".csv,text/csv">
+              </div>
+              <p id="csv-message" class="message" role="status" hidden></p>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section id="view-detail" class="view" hidden aria-labelledby="detail-title">
+        <div class="section-head">
+          <button id="btn-detail-back" type="button" class="btn btn-quiet">← 返回列表</button>
+        </div>
+        <div id="detail-loading" class="state-box" hidden>正在读取记录…</div>
+        <p id="detail-message" class="message" role="alert" hidden></p>
+        <article id="detail-card" class="card detail-card" hidden>
+          <div class="detail-heading">
+            <h2 id="detail-title"></h2>
+            <div id="detail-badges" class="badges"></div>
+          </div>
+          <dl class="detail-grid">
+            <div><dt>账号</dt><dd id="detail-username"></dd></div>
+            <div><dt>密码</dt><dd class="password-row">
+              <input id="detail-password" type="password" readonly autocomplete="off" spellcheck="false" aria-label="记录密码">
+              <button id="btn-detail-pw-toggle" type="button" class="btn btn-small" aria-pressed="false">显示</button>
+              <button id="btn-detail-pw-copy" type="button" class="btn btn-small">复制密码</button>
+            </dd></div>
+            <div class="full-row"><dt>复制状态</dt><dd id="detail-pw-status" class="muted" role="status"></dd></div>
+            <div><dt>网址</dt><dd id="detail-url"></dd></div>
+            <div><dt>标签</dt><dd id="detail-tags"></dd></div>
+            <div class="full-row"><dt>备注</dt><dd id="detail-notes" class="prewrap"></dd></div>
+            <div><dt>收藏</dt><dd id="detail-favorite"></dd></div>
+          </dl>
+          <div class="row detail-actions">
+            <button id="btn-edit" type="button" class="btn btn-primary">编辑</button>
+            <button id="btn-delete" type="button" class="btn btn-danger">删除…</button>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-edit" class="view" hidden aria-labelledby="edit-title">
+        <div class="section-head">
+          <button id="btn-edit-back" type="button" class="btn btn-quiet">← 返回</button>
+          <h2 id="edit-title">新建凭据</h2>
+        </div>
+        <p class="muted">带 * 为必填。长度限制按 UTF-8 字节计算；页面校验只作提前提示，最终以设备返回为准。内容不会自动保存，完成后请点击“保存”。</p>
+        <p id="edit-message" class="message" role="alert" hidden></p>
+        <div class="card edit-card">
+          <div class="form-field">
+            <label for="edit-title-input">标题 *</label>
+            <input id="edit-title-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="edit-title-hint edit-title-error">
+            <p id="edit-title-hint" class="hint"></p>
+            <p id="edit-title-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <div class="form-field">
+            <label for="edit-username-input">账号</label>
+            <input id="edit-username-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="edit-username-hint edit-username-error">
+            <p id="edit-username-hint" class="hint"></p>
+            <p id="edit-username-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <div class="form-field">
+            <label for="edit-password-input">密码</label>
+            <div class="input-row">
+              <input id="edit-password-input" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="edit-password-hint edit-password-error">
+              <button id="btn-edit-pw-toggle" type="button" class="btn btn-small" aria-pressed="false">显示</button>
+            </div>
+            <p id="edit-password-hint" class="hint"></p>
+            <p id="edit-password-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <div class="form-field">
+            <label for="edit-url-input">网址</label>
+            <input id="edit-url-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="edit-url-hint edit-url-error">
+            <p id="edit-url-hint" class="hint"></p>
+            <p id="edit-url-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <div class="form-field">
+            <label for="edit-tags-input">标签</label>
+            <input id="edit-tags-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="edit-tags-hint edit-tags-error">
+            <p id="edit-tags-hint" class="hint"></p>
+            <p id="edit-tags-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <div class="form-field">
+            <label for="edit-notes-input">备注</label>
+            <textarea id="edit-notes-input" rows="5" autocomplete="off" spellcheck="false" aria-describedby="edit-notes-hint edit-notes-error"></textarea>
+            <p id="edit-notes-hint" class="hint"></p>
+            <p id="edit-notes-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <div class="form-field checkbox-field">
+            <label for="edit-favorite-input"><input id="edit-favorite-input" type="checkbox"> 收藏（用于“收藏置顶”排序）</label>
+          </div>
+          <div class="row form-actions">
+            <button id="btn-save" type="button" class="btn btn-primary">保存</button>
+            <button id="btn-cancel-edit" type="button" class="btn">取消</button>
+          </div>
+        </div>
+        <section class="card generator" aria-labelledby="gen-title">
+          <h2 id="gen-title">密码生成器</h2>
+          <p class="muted">在本机使用浏览器加密随机源生成，不发送网络请求，也不会保存。生成结果只包含可打印 ASCII 字符，且不含空白；启用的每个字符类别至少出现一次。</p>
+          <div class="generator-controls">
+            <div class="form-field gen-length-field">
+              <label for="gen-length">长度（8–64）</label>
+              <input id="gen-length" type="number" min="8" max="64" step="1" value="20" inputmode="numeric">
+            </div>
+            <fieldset class="checks">
+              <legend>字符类别（至少选一类）</legend>
+              <label><input id="gen-upper" type="checkbox" checked> 大写字母 A–Z</label>
+              <label><input id="gen-lower" type="checkbox" checked> 小写字母 a–z</label>
+              <label><input id="gen-digits" type="checkbox" checked> 数字 0–9</label>
+              <label><input id="gen-symbols" type="checkbox"> 符号 !@#$%^&amp;*()-_=+[]{};:,.?/~</label>
+            </fieldset>
+          </div>
+          <p id="gen-settings-error" class="field-error" role="alert" hidden></p>
+          <div class="generator-output">
+            <label for="gen-output">生成结果</label>
+            <div class="input-row">
+              <input id="gen-output" type="password" readonly autocomplete="off" spellcheck="false" placeholder="点击“生成密码”" aria-describedby="gen-message">
+              <button id="btn-gen-toggle" type="button" class="btn btn-small" aria-pressed="false" disabled>显示</button>
+              <button id="btn-gen-copy" type="button" class="btn btn-small" disabled>复制</button>
+            </div>
+          </div>
+          <div class="row">
+            <button id="btn-gen-generate" type="button" class="btn">生成密码</button>
+            <button id="btn-gen-fill" type="button" class="btn btn-primary" disabled>填入表单密码字段</button>
+          </div>
+          <p id="gen-message" class="message" role="status" hidden></p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <section id="session-ended" class="fullscreen-note" hidden aria-labelledby="session-ended-title">
+    <p class="eyebrow">ESP32-C3 密码管理器 · 网页管理</p>
+    <h1 id="session-ended-title">网页管理已停止</h1>
+    <p id="session-ended-text" class="ended-text" role="alert" tabindex="-1"></p>
+  </section>
+
+  <dialog id="modal" class="modal" aria-labelledby="modal-title" tabindex="-1">
+    <div class="modal-header"><h2 id="modal-title"></h2></div>
+    <div id="modal-body" class="modal-body"></div>
+    <p id="modal-error" class="message" role="alert" hidden></p>
+    <div id="modal-actions" class="modal-actions"></div>
+  </dialog>
+</body>
+</html>

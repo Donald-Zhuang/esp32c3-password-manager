@@ -1,0 +1,102 @@
+I (543318) NimBLE: ogf=0x01, ocf=0x001d, hci_err=0x20C : BLE_ERR_CMD_DISALLOWED (Command Disallowed)
+
+W (543318) ble_hid: 启动广播失败 rc=6，稍后重试
+I (552458) pm_web: 开始启动网页管理: heap=34964 largest=10240
+I (552698) wifi:mode : softAP (02:00:00:00:00:11)
+I (552708) wifi:Total power save buffer number: 4
+I (552708) wifi:Init max length of beacon: 752/752
+I (552708) wifi:Init max length of beacon: 752/752
+I (552708) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (552718) pm_web: 热点已启动，准备网页服务: heap=28504 largest=10240
+I (552728) pm_web: 启动网页服务前: heap=28504 largest=10240
+I (552738) pm_web: 网页服务已启动: stack=8192 heap=14776 largest=7168
+I (552738) pm_web: SoftAP 与网页管理已启动（802.11 信道 6，仅 WPA2-PSK） heap=14596 largest=7168
+I (601388) wifi:new:<6,1>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (601388) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (601518) pm_web: 管理客户端已关联，等待首个网页请求绑定
+I (601658) wifi:<ba-add>idx:2 (ifx:1, 02:00:00:00:00:53), tid:0, ssn:0, winSize:64
+I (601658) wifi:<ba-add>idx:3 (ifx:1, 02:00:00:00:00:53), tid:7, ssn:0, winSize:64
+I (619628) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 3, bss_flags is 756835, bss:0x3fcdb210
+I (619628) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (619638) wifi:<ba-del>idx:2, tid:0
+I (619638) wifi:<ba-del>idx:3, tid:7
+I (621018) wifi:new:<6,1>, old:<6,0>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (621028) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (621118) pm_web: 管理客户端已关联，等待首个网页请求绑定
+I (621228) wifi:<ba-add>idx:2 (ifx:1, 02:00:00:00:00:53), tid:0, ssn:0, winSize:64
+I (621238) wifi:<ba-add>idx:3 (ifx:1, 02:00:00:00:00:53), tid:7, ssn:0, winSize:64
+I (639228) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 3, bss_flags is 756835, bss:0x3fcdb210
+I (639228) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (639238) wifi:<ba-del>idx:2, tid:0
+I (639238) wifi:<ba-del>idx:3, tid:7
+I (642608) wifi:new:<6,1>, old:<6,0>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (642608) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (642658) pm_web: 管理客户端已关联，等待首个网页请求绑定
+I (642758) wifi:<ba-add>idx:2 (ifx:1, 02:00:00:00:00:53), tid:0, ssn:0, winSize:64
+I (642758) wifi:<ba-add>idx:3 (ifx:1, 02:00:00:00:00:53), tid:7, ssn:0, winSize:64
+I (660818) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 3, bss_flags is 756835, bss:0x3fcdb210
+I (660818) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (660828) wifi:<ba-del>idx:2, tid:0
+I (660828) wifi:<ba-del>idx:3, tid:7
+I (673178) wifi:new:<6,1>, old:<6,0>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (673178) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (673288) pm_web: 管理客户端已关联，等待首个网页请求绑定
+I (673348) wifi:<ba-add>idx:2 (ifx:1, 02:00:00:00:00:53), tid:0, ssn:0, winSize:64
+I (673358) wifi:<ba-add>idx:3 (ifx:1, 02:00:00:00:00:53), tid:7, ssn:0, winSize:64
+I (691398) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 3, bss_flags is 756835, bss:0x3fcdb210
+I (691398) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (691408) wifi:<ba-del>idx:2, tid:0
+I (691408) wifi:<ba-del>idx:3, tid:7
+I (813868) wifi:new:<6,1>, old:<6,0>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (813868) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (813968) pm_web: 管理客户端已关联，等待首个网页请求绑定
+I (814068) wifi:<ba-add>idx:2 (ifx:1, 02:00:00:00:00:53), tid:0, ssn:0, winSize:64
+I (814068) wifi:<ba-add>idx:3 (ifx:1, 02:00:00:00:00:53), tid:7, ssn:0, winSize:64
+I (832088) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 3, bss_flags is 756835, bss:0x3fcdb210
+I (832088) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (832088) wifi:<ba-del>idx:2, tid:0
+I (832098) wifi:<ba-del>idx:3, tid:7
+I (852578) wifi:flush txq
+I (852578) wifi:stop sw txq
+I (852578) wifi:lmac stop hw txq
+I (959238) pm_web: 开始启动网页管理: heap=34272 largest=9216
+I (959478) wifi:mode : softAP (02:00:00:00:00:11)
+I (959488) wifi:Total power save buffer number: 4
+I (959488) wifi:Init max length of beacon: 752/752
+I (959488) wifi:Init max length of beacon: 752/752
+I (959488) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (959498) pm_web: 热点已启动，准备网页服务: heap=28260 largest=9216
+I (959498) pm_web: 启动网页服务前: heap=28260 largest=9216
+I (959508) pm_web: 网页服务已启动: stack=8192 heap=14664 largest=7168
+I (959518) pm_web: SoftAP 与网页管理已启动（802.11 信道 6，仅 WPA2-PSK） heap=14476 largest=7168
+I (970498) wifi:new:<6,1>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (970498) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (974508) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 15, bss_flags is 34311266, bss:0x3fcda14c
+I (974508) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (1009738) wifi:new:<6,1>, old:<6,0>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (1009738) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (1009818) pm_web: 管理客户端已关联，等待首个网页请求绑定
+I (1009958) wifi:<ba-add>idx:2 (ifx:1, 02:00:00:00:00:53), tid:0, ssn:0, winSize:64
+I (1009958) wifi:<ba-add>idx:3 (ifx:1, 02:00:00:00:00:53), tid:7, ssn:0, winSize:64
+I (1027928) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 3, bss_flags is 756835, bss:0x3fcda14c
+I (1027928) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (1027938) wifi:<ba-del>idx:2, tid:0
+I (1027938) wifi:<ba-del>idx:3, tid:7
+I (1029228) wifi:new:<6,1>, old:<6,0>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (1029228) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (1029328) pm_web: 管理客户端已关联，等待首个网页请求绑定
+I (1029388) wifi:<ba-add>idx:2 (ifx:1, 02:00:00:00:00:53), tid:0, ssn:0, winSize:64
+I (1029398) wifi:<ba-add>idx:3 (ifx:1, 02:00:00:00:00:53), tid:7, ssn:0, winSize:64
+I (1047428) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 3, bss_flags is 756835, bss:0x3fcda14c
+I (1047428) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (1047428) wifi:<ba-del>idx:2, tid:0
+I (1047438) wifi:<ba-del>idx:3, tid:7
+I (1061238) wifi:new:<6,1>, old:<6,0>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (1061248) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (1061338) pm_web: 管理客户端已关联，等待首个网页请求绑定
+I (1061428) wifi:<ba-add>idx:2 (ifx:1, 02:00:00:00:00:53), tid:0, ssn:0, winSize:64
+I (1061428) wifi:<ba-add>idx:3 (ifx:1, 02:00:00:00:00:53), tid:7, ssn:0, winSize:64
+I (1079498) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 3, bss_flags is 756835, bss:0x3fcda14c
+I (1079498) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (1079508) wifi:<ba-del>idx:2, tid:0
+I (1079508) wifi:<ba-del>idx:3, tid:7

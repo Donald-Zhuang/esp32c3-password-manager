@@ -1,0 +1,870 @@
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fcd5820,len:0x1574
+load:0x403cc710,len:0xc30
+load:0x403ce710,len:0x2f64
+entry 0x403cc71a
+I (32) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (32) boot: compile time Dec 31 2026 17:20:52
+I (32) boot: chip revision: v0.3
+I (32) boot: efuse block revision: v1.1
+I (36) boot.esp32c3: SPI Speed      : 40MHz
+I (40) boot.esp32c3: SPI Mode       : DIO
+I (44) boot.esp32c3: SPI Flash Size : 4MB
+I (47) boot: Enabling RNG early entropy source...
+I (52) boot: Partition Table:
+I (55) boot: ## Label            Usage          Type ST Offset   Length
+I (61) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (67) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (74) boot:  2 factory          factory app      00 00 00010000 00200000
+I (80) boot:  3 vault            Unknown data     01 40 00210000 001c0000
+I (87) boot: End of partition table
+I (90) esp_image: segment 0: paddr=00010020 vaddr=3c0e0020 size=6c4d0h (443600) map
+I (195) esp_image: segment 1: paddr=0007c4f8 vaddr=3fc99400 size=039e8h ( 14824) load
+I (198) esp_image: segment 2: paddr=0007fee8 vaddr=40380000 size=00130h (   304) load
+I (199) esp_image: segment 3: paddr=00080020 vaddr=42000020 size=d4fa4h (872356) map
+I (397) esp_image: segment 4: paddr=00154fcc vaddr=40380130 size=19278h (103032) load
+I (422) esp_image: segment 5: paddr=0016e24c vaddr=50000200 size=0001ch (    28) load
+I (430) boot: Loaded app from partition at offset 0x10000
+I (430) boot: Disabling RNG early entropy source...
+I (441) cpu_start: Unicore app
+I (449) cpu_start: Pro cpu start user code
+I (449) cpu_start: cpu freq: 160000000 Hz
+I (449) app_init: Application information:
+I (449) app_init: Project name:     esp32c3_password_manager
+I (455) app_init: App version:      1
+I (458) app_init: Compile time:     Dec 31 2026 17:31:11
+I (463) app_init: ELF file SHA256:  ed067076a...
+I (468) app_init: ESP-IDF:          v5.4.1-dirty
+I (472) efuse_init: Min chip rev:     v0.3
+I (476) efuse_init: Max chip rev:     v1.99 
+I (480) efuse_init: Chip rev:         v0.3
+I (484) heap_init: Initializing. RAM available for dynamic allocation:
+I (490) heap_init: At 3FCB84E0 len 00007B20 (30 KiB): RAM
+I (495) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (501) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (507) heap_init: At 5000021C len 00001DCC (7 KiB): RTCRAM
+I (514) spi_flash: detected chip: mxic
+I (516) spi_flash: flash io: dio
+I (519) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (525) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (532) coexist: coex firmware version: e727207
+I (536) coexist: coexist rom version 9387209
+I (540) main_task: Started on CPU0
+I (540) main_task: Calling app_main()
+I (560) pm_app: 设备 7610，固件 0.1.0-m3，保险库 不存在
+I (560) BLE_INIT: BT controller compile version [d74042a]
+I (560) BLE_INIT: Bluetooth MAC: 02:00:00:00:00:12
+I (560) phy_init: phy_version 1200,2b7123f9,Feb 18 2025,15:22:21
+I (620) ble_hid: BLE HID 初始化完成（设备名 ESP-PWM，已保存 0 个绑定目标）
+I (620) pm_serial: 串口管理就绪：UART0 115200 bps（仅板端开启管理入口后响应）
+I (630) pp: pp rom version: 9387209
+I (630) net80211: net80211 rom version: 9387209
+I (650) wifi:wifi driver task: 3fcd8904, prio:23, stack:6656, core=0
+I (650) wifi:wifi firmware version: 79fa3f41ba
+I (650) wifi:wifi certification version: v7.0
+I (650) wifi:config NVS flash: enabled
+I (650) wifi:config nano formatting: disabled
+I (660) wifi:Init data frame dynamic rx buffer num: 8
+I (660) wifi:Init static rx mgmt buffer num: 5
+I (670) wifi:Init management short buffer num: 32
+I (670) wifi:Init dynamic tx buffer num: 8
+I (680) wifi:Init static tx FG buffer num: 2
+I (680) wifi:Init static rx buffer size: 1600
+I (680) wifi:Init static rx buffer num: 4
+I (690) wifi:Init dynamic rx buffer num: 8
+I (690) wifi_init: rx ba win: 6
+I (690) wifi_init: accept mbox: 6
+I (700) wifi_init: tcpip mbox: 32
+I (700) wifi_init: udp mbox: 6
+I (700) wifi_init: tcp mbox: 6
+I (710) wifi_init: tcp tx win: 5760
+I (710) wifi_init: tcp rx win: 5760
+I (710) wifi_init: tcp mss: 1440
+I (710) wifi_init: WiFi IRAM OP enabled
+I (720) wifi_init: WiFi RX IRAM OP enabled
+I (720) gpio: GPIO[6]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (730) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1310) st7735: ST7735S 屏已初始化（160x80 横屏, SPI2 20MHz mode3, MADCTL=0x60, gap=1,26）
+I (1310) gpio: GPIO[4]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1310) gpio: GPIO[5]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1320) gpio: GPIO[8]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1330) gpio: GPIO[9]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1340) gpio: GPIO[13]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1350) keys: 5 向键已初始化（上拉，低电平有效）：LEFT=5 RIGHT=9 UP=8 DOWN=13 CENTER=4
+E (1350) spi: spi_bus_initialize(802): SPI bus already initialized.
+ESP_ERROR_CHECK failed: esp_err_t 0x103 (ESP_ERR_INVALID_STATE) at 0x4200aeac
+file: "./main/drivers/st7735.c" line 82
+func: st7735_init
+expression: spi_bus_initialize(SPI2_HOST, &bus_config, SPI_DMA_CH_AUTO)
+
+abort() was called at PC 0x4038cb0f on core 0
+Core  0 register dump:
+MEPC    : 0x40380828  RA      : 0x4038cb1a  SP      : 0x500018b0  GP      : 0x3fc99c00  
+TP      : 0x50001b90  T0      : 0x37363534  T1      : 0x7271706f  T2      : 0x33323130  
+S0/FP   : 0x500018ec  S1      : 0x500018ec  A0      : 0x500018ec  A1      : 0x500018ce  
+A2      : 0x00000000  A3      : 0x50001919  A4      : 0x00000001  A5      : 0x3fcb5000  
+A6      : 0x7a797877  A7      : 0x76757473  S2      : 0x500018d0  S3      : 0x00000002  
+S4      : 0x00000000  S5      : 0x00000000  S6      : 0x00000000  S7      : 0x00000000  
+S8      : 0x00000000  S9      : 0x00000000  S10     : 0x00000000  S11     : 0x00000000  
+T3      : 0x6e6d6c6b  T4      : 0x6a696867  T5      : 0x66656463  T6      : 0x62613938  
+MSTATUS : 0x00001881  MTVEC   : 0x40380001  MCAUSE  : 0x00000002  MTVAL   : 0x00000000  
+MHARTID : 0x00000000  
+
+Stack memory:
+500018b0: 0x00000000 0x00000000 0x500018ec 0x40394594 0x00000000 0x00000000 0x00000000 0x00000030
+500018d0: 0x38333034 0x66306263 0x00000000 0x3fc9bf60 0x500018d0 0x3fc9bf7c 0x500018cc 0x726f6261
+500018f0: 0x20292874 0x20736177 0x6c6c6163 0x61206465 0x43502074 0x34783020 0x63383330 0x20663062
+50001910: 0x63206e6f 0x2065726f 0x00000030 0x3c0f0000 0x3c0e5000 0x00000000 0x00000003 0x4038cb12
+50001930: 0x3c0e5000 0x00000000 0x00000003 0x4200aeb0 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001950: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001970: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001990: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019b0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019d0: 0xa5a5a5a5 0xa5a5a5a5 0x00000003 0xffffffff 0x00000002 0xffffffff 0xffffffff 0x00000000
+500019f0: 0x00000000 0x00000000 0x00000000 0x00000000 0x00006400 0x00000000 0x00000000 0x00000000
+50001a10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001a30: 0x00000000 0x00000000 0x3fcaa000 0x420178b2 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a50: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a70: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ab0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ad0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001af0: 0x42017836 0x00000000 0x00000000 0x3fc99c00 0x50001b90 0x00000000 0x00000000 0x00000000
+50001b10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b30: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b50: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b70: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001b90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0x00000445 0x50000230 0x50000230 0xbfa34b3f 0x017a6575
+50001bb0: 0x3fde657e 0x48d61189 0xec6d7e92 0x43f7443e 0x0bf76978 0x03c1d403 0x6cb0ad77 0x00582f1c
+50001bd0: 0xeae2dfeb 0xe9dc70a6 0xe8e9e8fe 0xb102238e 0x7af1e9eb 0x9c1a2450 0xa2ff8fef 0x7a422f84
+50001bf0: 0xeb7c06ff 0x0997091c 0xc906eb45 0x82c03d68 0xb7e5e96a 0xa88d4746 0x6a7e6e1c 0xe1129366
+50001c10: 0xb97cf380 0xc0f5aa08 0x65f9fdfb 0xf4671a9c 0xd9d47cb6 0xa0a10640 0x19a8fdfd 0xb0121a02
+50001c30: 0xe7a39a5f 0xb0885a94 0xcf65afd3 0xae82f187 0x2eaf5e76 0x20214e04 0x6f7ce4ff 0x01401130
+50001c50: 0x3dd37f64 0x42502da7 0x5abbabfb 0x29faf986 0xf316f87d 0x01803713 0x8d22eb29 0x93831438
+50001c70: 0x73ab4e6b 0x12838805 0x7ebdad59 0xd90c3d0f 0xb93ff9eb 0x094029aa 0x53e664c6 0x6690cd13
+50001c90: 0xbedb7ebb 0x2624109c 0x9f66b197 0x76b6e62a 0x9a17a27e 0x8c48035a 0xf887bbfa 0x2582c210
+
+
+
+ELF file SHA256: ed067076a
+
+Rebooting...
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x403807f4
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fcd5820,len:0x1574
+load:0x403cc710,len:0xc30
+load:0x403ce710,len:0x2f64
+entry 0x403cc71a
+I (35) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (35) boot: compile time Dec 31 2026 17:20:52
+I (35) boot: chip revision: v0.3
+I (36) boot: efuse block revision: v1.1
+I (39) boot.esp32c3: SPI Speed      : 40MHz
+I (43) boot.esp32c3: SPI Mode       : DIO
+I (47) boot.esp32c3: SPI Flash Size : 4MB
+I (51) boot: Enabling RNG early entropy source...
+I (55) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (64) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (77) boot:  2 factory          factory app      00 00 00010000 00200000
+I (84) boot:  3 vault            Unknown data     01 40 00210000 001c0000
+I (90) boot: End of partition table
+I (93) esp_image: segment 0: paddr=00010020 vaddr=3c0e0020 size=6c4d0h (443600) map
+I (198) esp_image: segment 1: paddr=0007c4f8 vaddr=3fc99400 size=039e8h ( 14824) load
+I (202) esp_image: segment 2: paddr=0007fee8 vaddr=40380000 size=00130h (   304) load
+I (202) esp_image: segment 3: paddr=00080020 vaddr=42000020 size=d4fa4h (872356) map
+I (400) esp_image: segment 4: paddr=00154fcc vaddr=40380130 size=19278h (103032) load
+I (425) esp_image: segment 5: paddr=0016e24c vaddr=50000200 size=0001ch (    28) load
+I (433) boot: Loaded app from partition at offset 0x10000
+I (433) boot: Disabling RNG early entropy source...
+I (444) cpu_start: Unicore app
+I (452) cpu_start: Pro cpu start user code
+I (452) cpu_start: cpu freq: 160000000 Hz
+I (453) app_init: Application information:
+I (453) app_init: Project name:     esp32c3_password_manager
+I (458) app_init: App version:      1
+I (461) app_init: Compile time:     Dec 31 2026 17:31:11
+I (466) app_init: ELF file SHA256:  ed067076a...
+I (471) app_init: ESP-IDF:          v5.4.1-dirty
+I (475) efuse_init: Min chip rev:     v0.3
+I (479) efuse_init: Max chip rev:     v1.99 
+I (483) efuse_init: Chip rev:         v0.3
+I (487) heap_init: Initializing. RAM available for dynamic allocation:
+I (493) heap_init: At 3FCB84E0 len 00007B20 (30 KiB): RAM
+I (498) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (504) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (510) heap_init: At 5000021C len 00001DCC (7 KiB): RTCRAM
+I (517) spi_flash: detected chip: mxic
+I (519) spi_flash: flash io: dio
+I (523) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (528) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (535) coexist: coex firmware version: e727207
+I (539) coexist: coexist rom version 9387209
+I (543) main_task: Started on CPU0
+I (543) main_task: Calling app_main()
+I (563) pm_app: 设备 7610，固件 0.1.0-m3，保险库 不存在
+I (563) BLE_INIT: BT controller compile version [d74042a]
+I (563) BLE_INIT: Bluetooth MAC: 02:00:00:00:00:12
+I (563) phy_init: phy_version 1200,2b7123f9,Feb 18 2025,15:22:21
+I (623) ble_hid: BLE HID 初始化完成（设备名 ESP-PWM，已保存 0 个绑定目标）
+I (623) pm_serial: 串口管理就绪：UART0 115200 bps（仅板端开启管理入口后响应）
+I (633) pp: pp rom version: 9387209
+I (633) net80211: net80211 rom version: 9387209
+I (643) wifi:wifi driver task: 3fcd8904, prio:23, stack:6656, core=0
+I (653) wifi:wifi firmware version: 79fa3f41ba
+I (653) wifi:wifi certification version: v7.0
+I (653) wifi:config NVS flash: enabled
+I (653) wifi:config nano formatting: disabled
+I (663) wifi:Init data frame dynamic rx buffer num: 8
+I (663) wifi:Init static rx mgmt buffer num: 5
+I (663) wifi:Init management short buffer num: 32
+I (673) wifi:Init dynamic tx buffer num: 8
+I (673) wifi:Init static tx FG buffer num: 2
+I (683) wifi:Init static rx buffer size: 1600
+I (683) wifi:Init static rx buffer num: 4
+I (683) wifi:Init dynamic rx buffer num: 8
+I (693) wifi_init: rx ba win: 6
+I (693) wifi_init: accept mbox: 6
+I (693) wifi_init: tcpip mbox: 32
+I (703) wifi_init: udp mbox: 6
+I (703) wifi_init: tcp mbox: 6
+I (703) wifi_init: tcp tx win: 5760
+I (713) wifi_init: tcp rx win: 5760
+I (713) wifi_init: tcp mss: 1440
+I (713) wifi_init: WiFi IRAM OP enabled
+I (723) wifi_init: WiFi RX IRAM OP enabled
+I (723) gpio: GPIO[6]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (733) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1313) st7735: ST7735S 屏已初始化（160x80 横屏, SPI2 20MHz mode3, MADCTL=0x60, gap=1,26）
+I (1313) gpio: GPIO[4]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1313) gpio: GPIO[5]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1323) gpio: GPIO[8]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1333) gpio: GPIO[9]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1343) gpio: GPIO[13]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1353) keys: 5 向键已初始化（上拉，低电平有效）：LEFT=5 RIGHT=9 UP=8 DOWN=13 CENTER=4
+E (1353) spi: spi_bus_initialize(802): SPI bus already initialized.
+ESP_ERROR_CHECK failed: esp_err_t 0x103 (ESP_ERR_INVALID_STATE) at 0x4200aeac
+file: "./main/drivers/st7735.c" line 82
+func: st7735_init
+expression: spi_bus_initialize(SPI2_HOST, &bus_config, SPI_DMA_CH_AUTO)
+
+abort() was called at PC 0x4038cb0f on core 0
+Core  0 register dump:
+MEPC    : 0x40380828  RA      : 0x4038cb1a  SP      : 0x500018b0  GP      : 0x3fc99c00  
+TP      : 0x50001b90  T0      : 0x37363534  T1      : 0x7271706f  T2      : 0x33323130  
+S0/FP   : 0x500018ec  S1      : 0x500018ec  A0      : 0x500018ec  A1      : 0x500018ce  
+A2      : 0x00000000  A3      : 0x50001919  A4      : 0x00000001  A5      : 0x3fcb5000  
+A6      : 0x7a797877  A7      : 0x76757473  S2      : 0x500018d0  S3      : 0x00000002  
+S4      : 0x00000000  S5      : 0x00000000  S6      : 0x00000000  S7      : 0x00000000  
+S8      : 0x00000000  S9      : 0x00000000  S10     : 0x00000000  S11     : 0x00000000  
+T3      : 0x6e6d6c6b  T4      : 0x6a696867  T5      : 0x66656463  T6      : 0x62613938  
+MSTATUS : 0x00001881  MTVEC   : 0x40380001  MCAUSE  : 0x00000002  MTVAL   : 0x00000000  
+MHARTID : 0x00000000  
+
+Stack memory:
+500018b0: 0x00000000 0x00000000 0x500018ec 0x40394594 0x00000000 0x00000000 0x00000000 0x00000030
+500018d0: 0x38333034 0x66306263 0x00000000 0x3fc9bf60 0x500018d0 0x3fc9bf7c 0x500018cc 0x726f6261
+500018f0: 0x20292874 0x20736177 0x6c6c6163 0x61206465 0x43502074 0x34783020 0x63383330 0x20663062
+50001910: 0x63206e6f 0x2065726f 0x00000030 0x3c0f0000 0x3c0e5000 0x00000000 0x00000003 0x4038cb12
+50001930: 0x3c0e5000 0x00000000 0x00000003 0x4200aeb0 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001950: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001970: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001990: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019b0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019d0: 0xa5a5a5a5 0xa5a5a5a5 0x00000003 0xffffffff 0x00000002 0xffffffff 0xffffffff 0x00000000
+500019f0: 0x00000000 0x00000000 0x00000000 0x00000000 0x00006400 0x00000000 0x00000000 0x00000000
+50001a10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001a30: 0x00000000 0x00000000 0x3fcaa000 0x420178b2 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a50: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a70: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ab0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ad0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001af0: 0x42017836 0x00000000 0x00000000 0x3fc99c00 0x50001b90 0x00000000 0x00000000 0x00000000
+50001b10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b30: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b50: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b70: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001b90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0x00000445 0x50000230 0x50000230 0xbfa34b3f 0x017a6575
+50001bb0: 0x3fde657e 0x48d61189 0xec6d7e92 0x43f7443e 0x0bf76978 0x03c1d403 0x6cb0ad77 0x00582f1c
+50001bd0: 0xeae2dfeb 0xe9dc70a6 0xe8e9e8fe 0xb102238e 0x7af1e9eb 0x9c1a2450 0xa2ff8fef 0x7a422f84
+50001bf0: 0xeb7c06ff 0x0997091c 0xc906eb45 0x82c03d68 0xb7e5e96a 0xa88d4746 0x6a7e6e1c 0xe1129366
+50001c10: 0xb97cf380 0xc0f5aa08 0x65f9fdfb 0xf4671a9c 0xd9d47cb6 0xa0a10640 0x19a8fdfd 0xb0121a02
+50001c30: 0xe7a39a5f 0xb0885a94 0xcf65afd3 0xae82f187 0x2eaf5e76 0x20214e04 0x6f7ce4ff 0x01401130
+50001c50: 0x3dd37f64 0x42502da7 0x5abbabfb 0x29faf986 0xf316f87d 0x01803713 0x8d22eb29 0x93831438
+50001c70: 0x73ab4e6b 0x12838805 0x7ebdad59 0xd90c3d0f 0xb93ff9eb 0x094029aa 0x53e664c6 0x6690cd13
+50001c90: 0xbedb7ebb 0x2624109c 0x9f66b197 0x76b6e62a 0x9a17a27e 0x8c48035a 0xf887bbfa 0x2582c210
+
+
+
+ELF file SHA256: ed067076a
+
+Rebooting...
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x403807f4
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fcd5820,len:0x1574
+load:0x403cc710,len:0xc30
+load:0x403ce710,len:0x2f64
+entry 0x403cc71a
+I (35) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (35) boot: compile time Dec 31 2026 17:20:52
+I (35) boot: chip revision: v0.3
+I (36) boot: efuse block revision: v1.1
+I (39) boot.esp32c3: SPI Speed      : 40MHz
+I (43) boot.esp32c3: SPI Mode       : DIO
+I (47) boot.esp32c3: SPI Flash Size : 4MB
+I (51) boot: Enabling RNG early entropy source...
+I (55) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (64) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (77) boot:  2 factory          factory app      00 00 00010000 00200000
+I (84) boot:  3 vault            Unknown data     01 40 00210000 001c0000
+I (90) boot: End of partition table
+I (93) esp_image: segment 0: paddr=00010020 vaddr=3c0e0020 size=6c4d0h (443600) map
+I (198) esp_image: segment 1: paddr=0007c4f8 vaddr=3fc99400 size=039e8h ( 14824) load
+I (202) esp_image: segment 2: paddr=0007fee8 vaddr=40380000 size=00130h (   304) load
+I (202) esp_image: segment 3: paddr=00080020 vaddr=42000020 size=d4fa4h (872356) map
+I (400) esp_image: segment 4: paddr=00154fcc vaddr=40380130 size=19278h (103032) load
+I (425) esp_image: segment 5: paddr=0016e24c vaddr=50000200 size=0001ch (    28) load
+I (433) boot: Loaded app from partition at offset 0x10000
+I (433) boot: Disabling RNG early entropy source...
+I (444) cpu_start: Unicore app
+I (452) cpu_start: Pro cpu start user code
+I (452) cpu_start: cpu freq: 160000000 Hz
+I (453) app_init: Application information:
+I (453) app_init: Project name:     esp32c3_password_manager
+I (458) app_init: App version:      1
+I (461) app_init: Compile time:     Dec 31 2026 17:31:11
+I (466) app_init: ELF file SHA256:  ed067076a...
+I (471) app_init: ESP-IDF:          v5.4.1-dirty
+I (475) efuse_init: Min chip rev:     v0.3
+I (479) efuse_init: Max chip rev:     v1.99 
+I (483) efuse_init: Chip rev:         v0.3
+I (487) heap_init: Initializing. RAM available for dynamic allocation:
+I (493) heap_init: At 3FCB84E0 len 00007B20 (30 KiB): RAM
+I (498) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (504) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (510) heap_init: At 5000021C len 00001DCC (7 KiB): RTCRAM
+I (517) spi_flash: detected chip: mxic
+I (519) spi_flash: flash io: dio
+I (523) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (528) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (535) coexist: coex firmware version: e727207
+I (539) coexist: coexist rom version 9387209
+I (543) main_task: Started on CPU0
+I (543) main_task: Calling app_main()
+I (563) pm_app: 设备 7610，固件 0.1.0-m3，保险库 不存在
+I (563) BLE_INIT: BT controller compile version [d74042a]
+I (563) BLE_INIT: Bluetooth MAC: 02:00:00:00:00:12
+I (563) phy_init: phy_version 1200,2b7123f9,Feb 18 2025,15:22:21
+I (623) ble_hid: BLE HID 初始化完成（设备名 ESP-PWM，已保存 0 个绑定目标）
+I (623) pm_serial: 串口管理就绪：UART0 115200 bps（仅板端开启管理入口后响应）
+I (633) pp: pp rom version: 9387209
+I (633) net80211: net80211 rom version: 9387209
+I (643) wifi:wifi driver task: 3fcd8904, prio:23, stack:6656, core=0
+I (653) wifi:wifi firmware version: 79fa3f41ba
+I (653) wifi:wifi certification version: v7.0
+I (653) wifi:config NVS flash: enabled
+I (653) wifi:config nano formatting: disabled
+I (663) wifi:Init data frame dynamic rx buffer num: 8
+I (663) wifi:Init static rx mgmt buffer num: 5
+I (673) wifi:Init management short buffer num: 32
+I (673) wifi:Init dynamic tx buffer num: 8
+I (673) wifi:Init static tx FG buffer num: 2
+I (683) wifi:Init static rx buffer size: 1600
+I (683) wifi:Init static rx buffer num: 4
+I (693) wifi:Init dynamic rx buffer num: 8
+I (693) wifi_init: rx ba win: 6
+I (693) wifi_init: accept mbox: 6
+I (693) wifi_init: tcpip mbox: 32
+I (703) wifi_init: udp mbox: 6
+I (703) wifi_init: tcp mbox: 6
+I (703) wifi_init: tcp tx win: 5760
+I (713) wifi_init: tcp rx win: 5760
+I (713) wifi_init: tcp mss: 1440
+I (713) wifi_init: WiFi IRAM OP enabled
+I (723) wifi_init: WiFi RX IRAM OP enabled
+I (723) gpio: GPIO[6]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (733) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1313) st7735: ST7735S 屏已初始化（160x80 横屏, SPI2 20MHz mode3, MADCTL=0x60, gap=1,26）
+I (1313) gpio: GPIO[4]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1313) gpio: GPIO[5]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1323) gpio: GPIO[8]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1333) gpio: GPIO[9]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1343) gpio: GPIO[13]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1353) keys: 5 向键已初始化（上拉，低电平有效）：LEFT=5 RIGHT=9 UP=8 DOWN=13 CENTER=4
+E (1353) spi: spi_bus_initialize(802): SPI bus already initialized.
+ESP_ERROR_CHECK failed: esp_err_t 0x103 (ESP_ERR_INVALID_STATE) at 0x4200aeac
+file: "./main/drivers/st7735.c" line 82
+func: st7735_init
+expression: spi_bus_initialize(SPI2_HOST, &bus_config, SPI_DMA_CH_AUTO)
+
+abort() was called at PC 0x4038cb0f on core 0
+Core  0 register dump:
+MEPC    : 0x40380828  RA      : 0x4038cb1a  SP      : 0x500018b0  GP      : 0x3fc99c00  
+TP      : 0x50001b90  T0      : 0x37363534  T1      : 0x7271706f  T2      : 0x33323130  
+S0/FP   : 0x500018ec  S1      : 0x500018ec  A0      : 0x500018ec  A1      : 0x500018ce  
+A2      : 0x00000000  A3      : 0x50001919  A4      : 0x00000001  A5      : 0x3fcb5000  
+A6      : 0x7a797877  A7      : 0x76757473  S2      : 0x500018d0  S3      : 0x00000002  
+S4      : 0x00000000  S5      : 0x00000000  S6      : 0x00000000  S7      : 0x00000000  
+S8      : 0x00000000  S9      : 0x00000000  S10     : 0x00000000  S11     : 0x00000000  
+T3      : 0x6e6d6c6b  T4      : 0x6a696867  T5      : 0x66656463  T6      : 0x62613938  
+MSTATUS : 0x00001881  MTVEC   : 0x40380001  MCAUSE  : 0x00000002  MTVAL   : 0x00000000  
+MHARTID : 0x00000000  
+
+Stack memory:
+500018b0: 0x00000000 0x00000000 0x500018ec 0x40394594 0x00000000 0x00000000 0x00000000 0x00000030
+500018d0: 0x38333034 0x66306263 0x00000000 0x3fc9bf60 0x500018d0 0x3fc9bf7c 0x500018cc 0x726f6261
+500018f0: 0x20292874 0x20736177 0x6c6c6163 0x61206465 0x43502074 0x34783020 0x63383330 0x20663062
+50001910: 0x63206e6f 0x2065726f 0x00000030 0x3c0f0000 0x3c0e5000 0x00000000 0x00000003 0x4038cb12
+50001930: 0x3c0e5000 0x00000000 0x00000003 0x4200aeb0 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001950: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001970: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001990: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019b0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019d0: 0xa5a5a5a5 0xa5a5a5a5 0x00000003 0xffffffff 0x00000002 0xffffffff 0xffffffff 0x00000000
+500019f0: 0x00000000 0x00000000 0x00000000 0x00000000 0x00006400 0x00000000 0x00000000 0x00000000
+50001a10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001a30: 0x00000000 0x00000000 0x3fcaa000 0x420178b2 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a50: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a70: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ab0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ad0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001af0: 0x42017836 0x00000000 0x00000000 0x3fc99c00 0x50001b90 0x00000000 0x00000000 0x00000000
+50001b10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b30: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b50: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b70: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001b90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0x00000445 0x50000230 0x50000230 0xbfa34b3f 0x017a6575
+50001bb0: 0x3fde657e 0x48d61189 0xec6d7e92 0x43f7443e 0x0bf76978 0x03c1d403 0x6cb0ad77 0x00582f1c
+50001bd0: 0xeae2dfeb 0xe9dc70a6 0xe8e9e8fe 0xb102238e 0x7af1e9eb 0x9c1a2450 0xa2ff8fef 0x7a422f84
+50001bf0: 0xeb7c06ff 0x0997091c 0xc906eb45 0x82c03d68 0xb7e5e96a 0xa88d4746 0x6a7e6e1c 0xe1129366
+50001c10: 0xb97cf380 0xc0f5aa08 0x65f9fdfb 0xf4671a9c 0xd9d47cb6 0xa0a10640 0x19a8fdfd 0xb0121a02
+50001c30: 0xe7a39a5f 0xb0885a94 0xcf65afd3 0xae82f187 0x2eaf5e76 0x20214e04 0x6f7ce4ff 0x01401130
+50001c50: 0x3dd37f64 0x42502da7 0x5abbabfb 0x29faf986 0xf316f87d 0x01803713 0x8d22eb29 0x93831438
+50001c70: 0x73ab4e6b 0x12838805 0x7ebdad59 0xd90c3d0f 0xb93ff9eb 0x094029aa 0x53e664c6 0x6690cd13
+50001c90: 0xbedb7ebb 0x2624109c 0x9f66b197 0x76b6e62a 0x9a17a27e 0x8c48035a 0xf887bbfa 0x2582c210
+
+
+
+ELF file SHA256: ed067076a
+
+Rebooting...
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x403807f4
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fcd5820,len:0x1574
+load:0x403cc710,len:0xc30
+load:0x403ce710,len:0x2f64
+entry 0x403cc71a
+I (35) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (35) boot: compile time Dec 31 2026 17:20:52
+I (35) boot: chip revision: v0.3
+I (36) boot: efuse block revision: v1.1
+I (39) boot.esp32c3: SPI Speed      : 40MHz
+I (43) boot.esp32c3: SPI Mode       : DIO
+I (47) boot.esp32c3: SPI Flash Size : 4MB
+I (51) boot: Enabling RNG early entropy source...
+I (55) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (64) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (77) boot:  2 factory          factory app      00 00 00010000 00200000
+I (84) boot:  3 vault            Unknown data     01 40 00210000 001c0000
+I (90) boot: End of partition table
+I (93) esp_image: segment 0: paddr=00010020 vaddr=3c0e0020 size=6c4d0h (443600) map
+I (198) esp_image: segment 1: paddr=0007c4f8 vaddr=3fc99400 size=039e8h ( 14824) load
+I (202) esp_image: segment 2: paddr=0007fee8 vaddr=40380000 size=00130h (   304) load
+I (202) esp_image: segment 3: paddr=00080020 vaddr=42000020 size=d4fa4h (872356) map
+I (400) esp_image: segment 4: paddr=00154fcc vaddr=40380130 size=19278h (103032) load
+I (425) esp_image: segment 5: paddr=0016e24c vaddr=50000200 size=0001ch (    28) load
+I (433) boot: Loaded app from partition at offset 0x10000
+I (433) boot: Disabling RNG early entropy source...
+I (444) cpu_start: Unicore app
+I (452) cpu_start: Pro cpu start user code
+I (452) cpu_start: cpu freq: 160000000 Hz
+I (453) app_init: Application information:
+I (453) app_init: Project name:     esp32c3_password_manager
+I (458) app_init: App version:      1
+I (461) app_init: Compile time:     Dec 31 2026 17:31:11
+I (466) app_init: ELF file SHA256:  ed067076a...
+I (471) app_init: ESP-IDF:          v5.4.1-dirty
+I (475) efuse_init: Min chip rev:     v0.3
+I (479) efuse_init: Max chip rev:     v1.99 
+I (483) efuse_init: Chip rev:         v0.3
+I (487) heap_init: Initializing. RAM available for dynamic allocation:
+I (493) heap_init: At 3FCB84E0 len 00007B20 (30 KiB): RAM
+I (498) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (504) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (510) heap_init: At 5000021C len 00001DCC (7 KiB): RTCRAM
+I (517) spi_flash: detected chip: mxic
+I (519) spi_flash: flash io: dio
+I (523) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (528) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (535) coexist: coex firmware version: e727207
+I (539) coexist: coexist rom version 9387209
+I (543) main_task: Started on CPU0
+I (543) main_task: Calling app_main()
+I (563) pm_app: 设备 7610，固件 0.1.0-m3，保险库 不存在
+I (563) BLE_INIT: BT controller compile version [d74042a]
+I (563) BLE_INIT: Bluetooth MAC: 02:00:00:00:00:12
+I (563) phy_init: phy_version 1200,2b7123f9,Feb 18 2025,15:22:21
+I (623) ble_hid: BLE HID 初始化完成（设备名 ESP-PWM，已保存 0 个绑定目标）
+I (623) pm_serial: 串口管理就绪：UART0 115200 bps（仅板端开启管理入口后响应）
+I (633) pp: pp rom version: 9387209
+I (633) net80211: net80211 rom version: 9387209
+I (643) wifi:wifi driver task: 3fcd8904, prio:23, stack:6656, core=0
+I (643) wifi:wifi firmware version: 79fa3f41ba
+I (653) wifi:wifi certification version: v7.0
+I (653) wifi:config NVS flash: enabled
+I (653) wifi:config nano formatting: disabled
+I (653) wifi:Init data frame dynamic rx buffer num: 8
+I (663) wifi:Init static rx mgmt buffer num: 5
+I (663) wifi:Init management short buffer num: 32
+I (673) wifi:Init dynamic tx buffer num: 8
+I (673) wifi:Init static tx FG buffer num: 2
+I (673) wifi:Init static rx buffer size: 1600
+I (683) wifi:Init static rx buffer num: 4
+I (683) wifi:Init dynamic rx buffer num: 8
+I (693) wifi_init: rx ba win: 6
+I (693) wifi_init: accept mbox: 6
+I (693) wifi_init: tcpip mbox: 32
+I (693) wifi_init: udp mbox: 6
+I (703) wifi_init: tcp mbox: 6
+I (703) wifi_init: tcp tx win: 5760
+I (703) wifi_init: tcp rx win: 5760
+I (713) wifi_init: tcp mss: 1440
+I (713) wifi_init: WiFi IRAM OP enabled
+I (713) wifi_init: WiFi RX IRAM OP enabled
+I (723) gpio: GPIO[6]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (733) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1303) st7735: ST7735S 屏已初始化（160x80 横屏, SPI2 20MHz mode3, MADCTL=0x60, gap=1,26）
+I (1303) gpio: GPIO[4]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1303) gpio: GPIO[5]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1313) gpio: GPIO[8]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1323) gpio: GPIO[9]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1333) gpio: GPIO[13]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1343) keys: 5 向键已初始化（上拉，低电平有效）：LEFT=5 RIGHT=9 UP=8 DOWN=13 CENTER=4
+E (1343) spi: spi_bus_initialize(802): SPI bus already initialized.
+ESP_ERROR_CHECK failed: esp_err_t 0x103 (ESP_ERR_INVALID_STATE) at 0x4200aeac
+file: "./main/drivers/st7735.c" line 82
+func: st7735_init
+expression: spi_bus_initialize(SPI2_HOST, &bus_config, SPI_DMA_CH_AUTO)
+
+abort() was called at PC 0x4038cb0f on core 0
+Core  0 register dump:
+MEPC    : 0x40380828  RA      : 0x4038cb1a  SP      : 0x500018b0  GP      : 0x3fc99c00  
+TP      : 0x50001b90  T0      : 0x37363534  T1      : 0x7271706f  T2      : 0x33323130  
+S0/FP   : 0x500018ec  S1      : 0x500018ec  A0      : 0x500018ec  A1      : 0x500018ce  
+A2      : 0x00000000  A3      : 0x50001919  A4      : 0x00000001  A5      : 0x3fcb5000  
+A6      : 0x7a797877  A7      : 0x76757473  S2      : 0x500018d0  S3      : 0x00000002  
+S4      : 0x00000000  S5      : 0x00000000  S6      : 0x00000000  S7      : 0x00000000  
+S8      : 0x00000000  S9      : 0x00000000  S10     : 0x00000000  S11     : 0x00000000  
+T3      : 0x6e6d6c6b  T4      : 0x6a696867  T5      : 0x66656463  T6      : 0x62613938  
+MSTATUS : 0x00001881  MTVEC   : 0x40380001  MCAUSE  : 0x00000002  MTVAL   : 0x00000000  
+MHARTID : 0x00000000  
+
+Stack memory:
+500018b0: 0x00000000 0x00000000 0x500018ec 0x40394594 0x00000000 0x00000000 0x00000000 0x00000030
+500018d0: 0x38333034 0x66306263 0x00000000 0x3fc9bf60 0x500018d0 0x3fc9bf7c 0x500018cc 0x726f6261
+500018f0: 0x20292874 0x20736177 0x6c6c6163 0x61206465 0x43502074 0x34783020 0x63383330 0x20663062
+50001910: 0x63206e6f 0x2065726f 0x00000030 0x3c0f0000 0x3c0e5000 0x00000000 0x00000003 0x4038cb12
+50001930: 0x3c0e5000 0x00000000 0x00000003 0x4200aeb0 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001950: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001970: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001990: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019b0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019d0: 0xa5a5a5a5 0xa5a5a5a5 0x00000003 0xffffffff 0x00000002 0xffffffff 0xffffffff 0x00000000
+500019f0: 0x00000000 0x00000000 0x00000000 0x00000000 0x00006400 0x00000000 0x00000000 0x00000000
+50001a10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001a30: 0x00000000 0x00000000 0x3fcaa000 0x420178b2 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a50: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a70: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ab0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ad0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001af0: 0x42017836 0x00000000 0x00000000 0x3fc99c00 0x50001b90 0x00000000 0x00000000 0x00000000
+50001b10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b30: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b50: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b70: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001b90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0x00000445 0x50000230 0x50000230 0xbfa34b3f 0x017a6575
+50001bb0: 0x3fde657e 0x48d61189 0xec6d7e92 0x43f7443e 0x0bf76978 0x03c1d403 0x6cb0ad77 0x00582f1c
+50001bd0: 0xeae2dfeb 0xe9dc70a6 0xe8e9e8fe 0xb102238e 0x7af1e9eb 0x9c1a2450 0xa2ff8fef 0x7a422f84
+50001bf0: 0xeb7c06ff 0x0997091c 0xc906eb45 0x82c03d68 0xb7e5e96a 0xa88d4746 0x6a7e6e1c 0xe1129366
+50001c10: 0xb97cf380 0xc0f5aa08 0x65f9fdfb 0xf4671a9c 0xd9d47cb6 0xa0a10640 0x19a8fdfd 0xb0121a02
+50001c30: 0xe7a39a5f 0xb0885a94 0xcf65afd3 0xae82f187 0x2eaf5e76 0x20214e04 0x6f7ce4ff 0x01401130
+50001c50: 0x3dd37f64 0x42502da7 0x5abbabfb 0x29faf986 0xf316f87d 0x01803713 0x8d22eb29 0x93831438
+50001c70: 0x73ab4e6b 0x12838805 0x7ebdad59 0xd90c3d0f 0xb93ff9eb 0x094029aa 0x53e664c6 0x6690cd13
+50001c90: 0xbedb7ebb 0x2624109c 0x9f66b197 0x76b6e62a 0x9a17a27e 0x8c48035a 0xf887bbfa 0x2582c210
+
+
+
+ELF file SHA256: ed067076a
+
+Rebooting...
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x403807f4
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fcd5820,len:0x1574
+load:0x403cc710,len:0xc30
+load:0x403ce710,len:0x2f64
+entry 0x403cc71a
+I (35) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (35) boot: compile time Dec 31 2026 17:20:52
+I (35) boot: chip revision: v0.3
+I (36) boot: efuse block revision: v1.1
+I (39) boot.esp32c3: SPI Speed      : 40MHz
+I (43) boot.esp32c3: SPI Mode       : DIO
+I (47) boot.esp32c3: SPI Flash Size : 4MB
+I (51) boot: Enabling RNG early entropy source...
+I (55) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (64) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (77) boot:  2 factory          factory app      00 00 00010000 00200000
+I (84) boot:  3 vault            Unknown data     01 40 00210000 001c0000
+I (90) boot: End of partition table
+I (93) esp_image: segment 0: paddr=00010020 vaddr=3c0e0020 size=6c4d0h (443600) map
+I (198) esp_image: segment 1: paddr=0007c4f8 vaddr=3fc99400 size=039e8h ( 14824) load
+I (202) esp_image: segment 2: paddr=0007fee8 vaddr=40380000 size=00130h (   304) load
+I (202) esp_image: segment 3: paddr=00080020 vaddr=42000020 size=d4fa4h (872356) map
+I (400) esp_image: segment 4: paddr=00154fcc vaddr=40380130 size=19278h (103032) load
+I (425) esp_image: segment 5: paddr=0016e24c vaddr=50000200 size=0001ch (    28) load
+I (433) boot: Loaded app from partition at offset 0x10000
+I (433) boot: Disabling RNG early entropy source...
+I (444) cpu_start: Unicore app
+I (452) cpu_start: Pro cpu start user code
+I (452) cpu_start: cpu freq: 160000000 Hz
+I (453) app_init: Application information:
+I (453) app_init: Project name:     esp32c3_password_manager
+I (458) app_init: App version:      1
+I (461) app_init: Compile time:     Dec 31 2026 17:31:11
+I (466) app_init: ELF file SHA256:  ed067076a...
+I (471) app_init: ESP-IDF:          v5.4.1-dirty
+I (475) efuse_init: Min chip rev:     v0.3
+I (479) efuse_init: Max chip rev:     v1.99 
+I (483) efuse_init: Chip rev:         v0.3
+I (487) heap_init: Initializing. RAM available for dynamic allocation:
+I (493) heap_init: At 3FCB84E0 len 00007B20 (30 KiB): RAM
+I (498) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (504) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (510) heap_init: At 5000021C len 00001DCC (7 KiB): RTCRAM
+I (517) spi_flash: detected chip: mxic
+I (519) spi_flash: flash io: dio
+I (523) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (528) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (535) coexist: coex firmware version: e727207
+I (539) coexist: coexist rom version 9387209
+I (543) main_task: Started on CPU0
+I (543) main_task: Calling app_main()
+I (563) pm_app: 设备 7610，固件 0.1.0-m3，保险库 不存在
+I (563) BLE_INIT: BT controller compile version [d74042a]
+I (563) BLE_INIT: Bluetooth MAC: 02:00:00:00:00:12
+I (563) phy_init: phy_version 1200,2b7123f9,Feb 18 2025,15:22:21
+I (623) ble_hid: BLE HID 初始化完成（设备名 ESP-PWM，已保存 0 个绑定目标）
+I (623) pm_serial: 串口管理就绪：UART0 115200 bps（仅板端开启管理入口后响应）
+I (633) pp: pp rom version: 9387209
+I (633) net80211: net80211 rom version: 9387209
+I (643) wifi:wifi driver task: 3fcd8904, prio:23, stack:6656, core=0
+I (653) wifi:wifi firmware version: 79fa3f41ba
+I (653) wifi:wifi certification version: v7.0
+I (653) wifi:config NVS flash: enabled
+I (653) wifi:config nano formatting: disabled
+I (653) wifi:Init data frame dynamic rx buffer num: 8
+I (663) wifi:Init static rx mgmt buffer num: 5
+I (663) wifi:Init management short buffer num: 32
+I (673) wifi:Init dynamic tx buffer num: 8
+I (673) wifi:Init static tx FG buffer num: 2
+I (683) wifi:Init static rx buffer size: 1600
+I (683) wifi:Init static rx buffer num: 4
+I (683) wifi:Init dynamic rx buffer num: 8
+I (693) wifi_init: rx ba win: 6
+I (693) wifi_init: accept mbox: 6
+I (693) wifi_init: tcpip mbox: 32
+I (703) wifi_init: udp mbox: 6
+I (703) wifi_init: tcp mbox: 6
+I (703) wifi_init: tcp tx win: 5760
+I (703) wifi_init: tcp rx win: 5760
+I (713) wifi_init: tcp mss: 1440
+I (713) wifi_init: WiFi IRAM OP enabled
+I (713) wifi_init: WiFi RX IRAM OP enabled
+I (723) gpio: GPIO[6]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (733) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1303) st7735: ST7735S 屏已初始化（160x80 横屏, SPI2 20MHz mode3, MADCTL=0x60, gap=1,26）
+I (1303) gpio: GPIO[4]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1303) gpio: GPIO[5]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1313) gpio: GPIO[8]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1323) gpio: GPIO[9]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1333) gpio: GPIO[13]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1343) keys: 5 向键已初始化（上拉，低电平有效）：LEFT=5 RIGHT=9 UP=8 DOWN=13 CENTER=4
+E (1343) spi: spi_bus_initialize(802): SPI bus already initialized.
+ESP_ERROR_CHECK failed: esp_err_t 0x103 (ESP_ERR_INVALID_STATE) at 0x4200aeac
+file: "./main/drivers/st7735.c" line 82
+func: st7735_init
+expression: spi_bus_initialize(SPI2_HOST, &bus_config, SPI_DMA_CH_AUTO)
+
+abort() was called at PC 0x4038cb0f on core 0
+Core  0 register dump:
+MEPC    : 0x40380828  RA      : 0x4038cb1a  SP      : 0x500018b0  GP      : 0x3fc99c00  
+TP      : 0x50001b90  T0      : 0x37363534  T1      : 0x7271706f  T2      : 0x33323130  
+S0/FP   : 0x500018ec  S1      : 0x500018ec  A0      : 0x500018ec  A1      : 0x500018ce  
+A2      : 0x00000000  A3      : 0x50001919  A4      : 0x00000001  A5      : 0x3fcb5000  
+A6      : 0x7a797877  A7      : 0x76757473  S2      : 0x500018d0  S3      : 0x00000002  
+S4      : 0x00000000  S5      : 0x00000000  S6      : 0x00000000  S7      : 0x00000000  
+S8      : 0x00000000  S9      : 0x00000000  S10     : 0x00000000  S11     : 0x00000000  
+T3      : 0x6e6d6c6b  T4      : 0x6a696867  T5      : 0x66656463  T6      : 0x62613938  
+MSTATUS : 0x00001881  MTVEC   : 0x40380001  MCAUSE  : 0x00000002  MTVAL   : 0x00000000  
+MHARTID : 0x00000000  
+
+Stack memory:
+500018b0: 0x00000000 0x00000000 0x500018ec 0x40394594 0x00000000 0x00000000 0x00000000 0x00000030
+500018d0: 0x38333034 0x66306263 0x00000000 0x3fc9bf60 0x500018d0 0x3fc9bf7c 0x500018cc 0x726f6261
+500018f0: 0x20292874 0x20736177 0x6c6c6163 0x61206465 0x43502074 0x34783020 0x63383330 0x20663062
+50001910: 0x63206e6f 0x2065726f 0x00000030 0x3c0f0000 0x3c0e5000 0x00000000 0x00000003 0x4038cb12
+50001930: 0x3c0e5000 0x00000000 0x00000003 0x4200aeb0 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001950: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001970: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001990: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019b0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+500019d0: 0xa5a5a5a5 0xa5a5a5a5 0x00000003 0xffffffff 0x00000002 0xffffffff 0xffffffff 0x00000000
+500019f0: 0x00000000 0x00000000 0x00000000 0x00000000 0x00006400 0x00000000 0x00000000 0x00000000
+50001a10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001a30: 0x00000000 0x00000000 0x3fcaa000 0x420178b2 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a50: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a70: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001a90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ab0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001ad0: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001af0: 0x42017836 0x00000000 0x00000000 0x3fc99c00 0x50001b90 0x00000000 0x00000000 0x00000000
+50001b10: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b30: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b50: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+50001b70: 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+50001b90: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0x00000445 0x50000230 0x50000230 0xbfa34b3f 0x017a6575
+50001bb0: 0x3fde657e 0x48d61189 0xec6d7e92 0x43f7443e 0x0bf76978 0x03c1d403 0x6cb0ad77 0x00582f1c
+50001bd0: 0xeae2dfeb 0xe9dc70a6 0xe8e9e8fe 0xb102238e 0x7af1e9eb 0x9c1a2450 0xa2ff8fef 0x7a422f84
+50001bf0: 0xeb7c06ff 0x0997091c 0xc906eb45 0x82c03d68 0xb7e5e96a 0xa88d4746 0x6a7e6e1c 0xe1129366
+50001c10: 0xb97cf380 0xc0f5aa08 0x65f9fdfb 0xf4671a9c 0xd9d47cb6 0xa0a10640 0x19a8fdfd 0xb0121a02
+50001c30: 0xe7a39a5f 0xb0885a94 0xcf65afd3 0xae82f187 0x2eaf5e76 0x20214e04 0x6f7ce4ff 0x01401130
+50001c50: 0x3dd37f64 0x42502da7 0x5abbabfb 0x29faf986 0xf316f87d 0x01803713 0x8d22eb29 0x93831438
+50001c70: 0x73ab4e6b 0x12838805 0x7ebdad59 0xd90c3d0f 0xb93ff9eb 0x094029aa 0x53e664c6 0x6690cd13
+50001c90: 0xbedb7ebb 0x2624109c 0x9f66b197 0x76b6e62a 0x9a17a27e 0x8c48035a 0xf887bbfa 0x2582c210
+
+
+
+ELF file SHA256: ed067076a
+
+Rebooting...
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x403807f4
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fcd5820,len:0x1574
+load:0x403cc710,len:0xc30
+load:0x403ce710,len:0x2f64
+entry 0x403cc71a
+I (35) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (35) boot: compile time Dec 31 2026 17:20:52
+I (35) boot: chip revision: v0.3
+I (36) boot: efuse block revision: v1.1
+I (39) boot.esp32c3: SPI Speed      : 40MHz
+I (43) boot.esp32c3: SPI Mode       : DIO
+I (47) boot.esp32c3: SPI Flash Size : 4MB
+I (51) boot: Enabling RNG early entropy source...
+I (55) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (64) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (77) boot:  2 factory          factory app      00 00 00010000 00200000
+I (84) boot:  3 vault            Unknown data     01 40 00210000 001c0000
+I (90) boot: End of partition table
+I (93) esp_image: segment 0: paddr=00010020 vaddr=3c0e0020 size=6c4d0h (443600) map
+I (198) esp_image: segment 1: paddr=0007c4f8 vaddr=3fc99400 size=039e8h ( 14824) load
+I (202) esp_image: segment 2: paddr=0007fee8 vaddr=40380000 size=00130h (   304) load
+I (202) esp_image: segment 3: paddr=00080020 vaddr=42000020 size=d4fa4h (872356) map
+I (400) esp_image: segment 4: paddr=00154fcc vaddr=40380130 size=19278h (103032) load
+I (425) esp_image: segment 5: paddr=0016e24c vaddr=50000200 size=0001ch (    28) load
+I (433) boot: Loaded app from partition at offset 0x10000
+I (433) boot: Disabling RNG early entropy source...
+I (444) cpu_start: Unicore app
+I (452) cpu_start: Pro cpu start user code
+I (452) cpu_start: cpu freq: 160000000 Hz
+I (453) app_init: Application information:
+I (453) app_init: Project name:     esp32c3_password_manager
+I (458) app_init: App version:      1
+I (461) app_init: Compile time:     Dec 31 2026 17:31:11
+I (466) app_init: ELF file SHA256:  ed067076a...
+I (471) app_init: ESP-IDF:          v5.4.1-dirty
+I (475) efuse_init: Min chip rev:     v0.3
+I (479) efuse_init: Max chip rev:     v1.99 
+I (483) efuse_init: Chip rev:         v0.3
+I (487) heap_init: Initializing. RAM available for dynamic allocation:
+I (493) heap_init: At 3FCB84E0 len 00007B20 (30 KiB): RAM
+I (498) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (504) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (510) heap_init: At 5000021C len 00001DCC (7 KiB): RTCRAM
+I (517) spi_flash: detected chip: mxic
+I (519) spi_flash: flash io: dio
+I (523) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (528) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (535) coexist: coex firmware version: e727207
+I (539) coexist: coexist rom version 9387209
+I (543) main_task: Started on CPU0
+I (543) main_task: Calling app_main()
+I (563) pm_app: 设备 7610，固件 0.1.0-m3，保险库 不存在
+I (563) BLE_INIT: BT controller compile version [d74042a]
+I (563) BLE_INIT: Bluetooth MAC: 02:00:00:00:00:12
+I (563) phy_init: phy_version 1200,2b7123f9,Feb 18 2025,15:22:21
+I (623) ble_hid: BLE HID 初始化完成（设备名 ESP-PWM，已保存 0 个绑定目标）
+I (623) pm_serial: 串口管理就绪：UART0 115200 bps（仅板端开启管理入口后响应）
+I (633) pp: pp rom version: 9387209
+I (633) net80211: net80211 rom version: 9387209
+I (643) wifi:wifi driver task: 3fcd8904, prio:23, stack:6656, core=0
+I (653) wifi:wifi firmware version: 79fa3f41ba
+I (653) wifi:wifi certification version: v7.0
+I (653) wifi:config NVS flash: enabled
+I (653) wifi:config nano formatting: disabled
+I (663) wifi:Init data frame dynamic rx buffer num: 8
+I (663) wifi:Init static rx mgmt buffer num: 5
+I (663) wifi:Init management short buffer num: 32
+I (673) wifi:Init dynamic tx buffer num: 8
+I (673) wifi:Init static tx FG buffer num: 2
+I (683) wifi:Init static rx buffer size: 1600
+I (683) wifi:Init static rx buffer num: 4
+I (683) wifi:Init dynamic rx buffer num: 8
+I (693) wifi_init: rx ba win: 6
+I (693) wifi_init: accept mbox: 6
+I (693) wifi_init: tcpip mbox: 32
+I (703) wifi_init: udp mbox: 6
+I (703) wifi_init: tcp mbox: 6
+I (703) wifi_init: tcp tx win: 5760
+I (713) wifi_init: tcp rx win: 5760
+I (713) wifi_init: tcp mss: 1440
+I (713) wifi_init: WiFi IRAM OP enabled
+I (723) wifi_init: WiFi RX IRAM OP enabled
+I (723) gpio: GPIO[6]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (733) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 

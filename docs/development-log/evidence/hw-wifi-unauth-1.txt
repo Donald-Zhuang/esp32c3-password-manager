@@ -1,0 +1,18 @@
+I (1753458) wifi:new:<6,1>, old:<6,0>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (1753468) wifi:station: 02:00:00:00:00:53 join, AID=1, bgn, 40U
+I (1753568) pm_web: 管理客户端已连接
+I (1753628) wifi:<ba-add>idx:2 (ifx:1, 02:00:00:00:00:53), tid:0, ssn:0, winSize:64
+I (1753638) wifi:<ba-add>idx:3 (ifx:1, 02:00:00:00:00:53), tid:7, ssn:0, winSize:64
+I (1753688) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+I (1765408) wifi:<ba-add>idx:4 (ifx:1, 02:00:00:00:00:53), tid:5, ssn:0, winSize:64
+I (1843858) wifi:<ba-add>idx:5 (ifx:1, 02:00:00:00:00:53), tid:6, ssn:2, winSize:64
+W (1851768) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1856318) wifi:station: 02:00:00:00:00:53 leave, AID = 1, reason = 3, bss_flags is 756851, bss:0x3fcdb090
+I (1856318) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (1856328) wifi:<ba-del>idx:2, tid:0
+I (1856328) wifi:<ba-del>idx:4, tid:5
+I (1856328) wifi:<ba-del>idx:5, tid:6
+I (1856338) wifi:<ba-del>idx:3, tid:7
+I (2001708) wifi:flush txq
+I (2001708) wifi:stop sw txq
+I (2001708) wifi:lmac stop hw txq
