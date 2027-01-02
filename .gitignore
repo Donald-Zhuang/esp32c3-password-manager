@@ -7,11 +7,17 @@ firmware/main/ble/host_test/test_send_sequence.exe
 firmware/main/ble/host_test/test_send_sequence.pdb
 tests/ui/ui_harness.dll
 
-# LVGL 视觉原型：构建与组件缓存
-firmware/prototypes/*/build/
-firmware/prototypes/*/managed_components/
-firmware/prototypes/*/sdkconfig
-firmware/prototypes/*/sdkconfig.old
+# LVGL 视觉原型只留本地参考，不纳入仓库
+firmware/prototypes/
+
+# 组件管理器下载与本地配置
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+
+# 原始验证日志与抓包只留本地，不随仓库分发
+docs/development-log/evidence/*
+!docs/development-log/evidence/README.md
 
 # Python 缓存
 __pycache__/

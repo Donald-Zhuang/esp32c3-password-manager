@@ -30,6 +30,8 @@
 #define BOARD_LCD_MADCTL      0x70
 #define BOARD_LCD_X_OFFSET    0
 #define BOARD_LCD_Y_OFFSET   34
+/* ST7789V3 按小端 RGB565 接收，不需要字节交换。 */
+#define BOARD_LCD_BIG_ENDIAN  0
 
 /* Five-way switch of the Wi-Fi screen board, active low with pull-ups. */
 #define BOARD_KEY_LEFT_GPIO    1

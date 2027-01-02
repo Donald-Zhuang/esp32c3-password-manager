@@ -4,13 +4,12 @@ idf_component_register(
         "app.c"
         "${PM_BOARD_DIR}/display.c"
         "drivers/keys.c"
-        "gfx/gfx.c"
-        "fonts/fonts.c"
+        "ui_lvgl/ui_lvgl.c"
+        ${PM_UI_FONTS}
         "core/vault.c"
         "ble/ble_hid.c"
         "ble/us_keyboard.c"
         "ble/send_sequence.c"
-        "ui/ui.c"
         "mgmt/serial.c"
         "mgmt/web.c"
         "mgmt/command.c"
@@ -18,11 +17,9 @@ idf_component_register(
         "."
         "${PM_BOARD_DIR}"
         "drivers"
-        "gfx"
-        "fonts"
+        "ui_lvgl"
         "core"
         "ble"
-        "ui"
         "mgmt"
     REQUIRES
         esp_driver_spi
@@ -42,8 +39,18 @@ idf_component_register(
         lwip
         esp_rom
         app_update
+        lvgl__lvgl
     EMBED_FILES
         "web/index.html"
         "web/app.js"
         "web/style.css"
 )
+
+# lv_font_conv emits '#include "lvgl/lvgl.h"'. The ESP-IDF component is
+# named lvgl__lvgl, and this macro switches the generated fonts to "lvgl.h".
+target_compile_definitions(${COMPONENT_LIB} PRIVATE LV_LVGL_H_INCLUDE_SIMPLE)
+
+# Field copies in the UI are deliberately bounded by the destination buffer:
+# long names and notes are clipped to the single-line display, never stored
+# into the vault from the label. The truncation warnings add no finding here.
+set_source_files_properties(ui_lvgl/ui_lvgl.c PROPERTIES COMPILE_OPTIONS "-Wno-format-truncation")

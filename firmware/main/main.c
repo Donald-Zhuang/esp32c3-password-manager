@@ -1,14 +1,21 @@
 #include "app.h"
 #include "drivers/keys.h"
-#include "drivers/display.h"
-#include "ui/ui.h"
+#include "ui_lvgl/board_display.h"
+#include "ui_lvgl/ui_lvgl.h"
+#include "lvgl.h"
 
 #include "esp_log.h"
 #include "esp_system.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
 static const char *TAG = "pm_main";
+
+static uint32_t tick_cb(void)
+{
+    return (uint32_t)(esp_timer_get_time() / 1000);
+}
 
 void app_main(void)
 {
@@ -18,11 +25,11 @@ void app_main(void)
         vTaskDelay(pdMS_TO_TICKS(2000));
         esp_restart();
     }
-    /* 屏幕与按键由所选板级配置初始化一次；BLE/串口/Wi-Fi 任务由 app_init 启动。 */
-    display_init();
+    lv_init();
+    lv_tick_set_cb(tick_cb);
+    (void)board_display_create();
     keys_init();
-    ui_start();
-    /* ui_start 不应返回；若返回则重启以避免停留在无 UI 状态。 */
+    ui_lvgl_start();
     ESP_LOGE(TAG, "UI 任务意外退出");
     vTaskDelay(pdMS_TO_TICKS(1000));
     esp_restart();

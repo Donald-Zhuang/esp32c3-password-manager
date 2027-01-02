@@ -27,6 +27,8 @@
 /* Panel setup. BGR is panel order; MADCTL 0x68 keeps the color fix from 2027-01-01. */
 #define BOARD_LCD_MADCTL      0x68
 #define BOARD_LCD_BGR         1
+/* LVGL 输出小端 RGB565，ST7735S 经 ESP LCD 需要大端字节序。 */
+#define BOARD_LCD_BIG_ENDIAN  1
 #define BOARD_LCD_X_OFFSET    1
 #define BOARD_LCD_Y_OFFSET   26
 
