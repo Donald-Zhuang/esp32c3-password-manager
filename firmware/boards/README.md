@@ -18,7 +18,7 @@
 lv_display_t *board_display_create(void);
 ```
 
-  创建 LVGL 显示对象（原生分辨率、RGB565）、配置一帧 `BOARD_PANEL_WIDTH × 16` 像素的局部刷新缓冲，并注册刷新回调。回调把脏区交给 `esp_lcd_panel_draw_bitmap()`，等待面板传输完成信号（超时 200 ms）后调用 `lv_display_flush_ready()`。`BOARD_LCD_BIG_ENDIAN` 为 1 时先在缓冲内交换 RGB565 字节序；为 0 时不交换。`main.c` 在 `lv_init()` 之后、`ui_lvgl_start()` 之前调用 `board_display_create()`。
+  创建 LVGL 显示对象（原生分辨率、RGB565），配置两块 `BOARD_PANEL_WIDTH × 16` 像素的局部刷新缓冲，并注册刷新回调与等待回调。刷新回调把脏区交给 `esp_lcd_panel_draw_bitmap()` 后立即返回；面板传输完成中断释放完成信号量；等待回调在复用缓冲前取该信号量（超时 200 ms），取到后调用 `lv_display_flush_ready()`。`BOARD_LCD_BIG_ENDIAN` 为 1 时先在缓冲内交换 RGB565 字节序；为 0 时不交换。`main.c` 在 `lv_init()` 之后、`ui_lvgl_start()` 之前调用 `board_display_create()`。
 - 界面内部用 `BOARD_PANEL_WIDTH >= 300` 选择 320 布局（四号字体、33 px 页头、31 px 键盘格）或 160 布局（三号字体、15 px 页头、16 px 键盘格），其余位置按这两套常量推导。新增不同分辨率的屏幕时，需要同时提供对应字号并在 `ui_lvgl.c` 中增加布局分支，只改 `board_config.h` 不够。
 - 五向键引脚由 `main/drivers/keys.c` 从 `BOARD_KEY_*_GPIO` 读取，消抖、长按与连发时序不放在板目录里。
 - 板目录不保存任何凭据、密钥或设备专属的 Wi-Fi/BLE 配置；这些仍是运行时数据。

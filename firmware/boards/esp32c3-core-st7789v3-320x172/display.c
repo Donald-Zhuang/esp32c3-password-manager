@@ -24,7 +24,8 @@ static const char *TAG = "pm_display";
 static esp_lcd_panel_io_handle_t s_io;
 static esp_lcd_panel_handle_t s_panel;
 static SemaphoreHandle_t s_flush_sem;
-static uint16_t s_draw_buf[BOARD_PANEL_WIDTH * DRAW_BUF_LINES];
+/* 双缓冲：一块由 DMA 发送时，LVGL 可在另一块上准备下一批行。 */
+static uint16_t s_draw_buf[2][BOARD_PANEL_WIDTH * DRAW_BUF_LINES] __attribute__((aligned(16)));
 
 static bool IRAM_ATTR on_color_trans_done(esp_lcd_panel_io_handle_t io,
                                           esp_lcd_panel_io_event_data_t *edata,
@@ -49,17 +50,24 @@ static void lv_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px_m
     const uint32_t pixels = (uint32_t)(area->x2 - area->x1 + 1) * (uint32_t)(area->y2 - area->y1 + 1);
     lv_draw_sw_rgb565_swap(px_map, pixels);
 #endif
+    /* 正常情况下信号量已由等待回调取走；清一次防止异常路径留下旧信号。 */
     (void)xSemaphoreTake(s_flush_sem, 0);
     esp_err_t err = esp_lcd_panel_draw_bitmap(s_panel, area->x1, area->y1,
                                                area->x2 + 1, area->y2 + 1, px_map);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "draw_bitmap 失败: %s", esp_err_to_name(err));
         lv_display_flush_ready(disp);
-        return;
     }
+    /* 不在这里等 DMA：传输完成后由等待回调通知 LVGL。 */
+}
+
+/* LVGL 在开始发送下一块前等待上一块完成；这里让出 CPU 而不是忙等。 */
+static void lv_flush_wait_cb(lv_display_t *disp)
+{
     if (xSemaphoreTake(s_flush_sem, pdMS_TO_TICKS(200)) != pdTRUE) {
         ESP_LOGW(TAG, "等待显示传输超时");
     }
+    /* 在任务上下文调用，避免中断里执行位于 Flash 的 LVGL 代码。 */
     lv_display_flush_ready(disp);
 }
 
@@ -77,7 +85,7 @@ lv_display_t *board_display_create(void)
         .miso_io_num = -1,
         .quadwp_io_num = -1,
         .quadhd_io_num = -1,
-        .max_transfer_sz = sizeof(s_draw_buf),
+        .max_transfer_sz = sizeof(s_draw_buf[0]),
     };
     ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &bus_config, SPI_DMA_CH_AUTO));
 
@@ -169,10 +177,12 @@ lv_display_t *board_display_create(void)
         abort();
     }
     lv_display_set_color_format(disp, LV_COLOR_FORMAT_RGB565);
-    lv_display_set_buffers(disp, s_draw_buf, NULL, sizeof(s_draw_buf), LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_buffers(disp, s_draw_buf[0], s_draw_buf[1], sizeof(s_draw_buf[0]), LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(disp, lv_flush_cb);
-    ESP_LOGI(TAG, "%s: LVGL %dx%d 原生分辨率, 局部刷新 %d 行, MADCTL=0x%02X, gap=%d,%d",
+    lv_display_set_flush_wait_cb(disp, lv_flush_wait_cb);
+    ESP_LOGI(TAG, "%s: LVGL %dx%d 原生分辨率, 双缓冲局部刷新 %d 行, SPI %dMHz, MADCTL=0x%02X, gap=%d,%d",
              BOARD_NAME, BOARD_PANEL_WIDTH, BOARD_PANEL_HEIGHT, DRAW_BUF_LINES,
+             (int)(BOARD_LCD_SPI_HZ / 1000000),
              BOARD_LCD_MADCTL, BOARD_LCD_X_OFFSET, BOARD_LCD_Y_OFFSET);
     return disp;
 }

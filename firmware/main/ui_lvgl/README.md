@@ -128,14 +128,14 @@ UI 任务每轮循环约 10 ms，顺序固定：
 
 ## 显示缓冲与两板字体选择
 
-两块板的显示由各自的 `boards/<板型>/display.c` 创建 LVGL 显示对象，使用 `BOARD_PANEL_WIDTH × 16` 像素的 RGB565 局部缓冲，而不是整屏帧缓冲：
+两块板的显示由各自的 `boards/<板型>/display.c` 创建 LVGL 显示对象，使用两块 `BOARD_PANEL_WIDTH × 16` 像素的 RGB565 局部缓冲（双缓冲），而不是整屏帧缓冲：
 
 | 板型 | 分辨率 | 局部缓冲 | 字节序处理 |
 |---|---|---|---|
-| `air10x-st7735s-160x80` | 160×80 | 160×16 像素，5,120 B | `BOARD_LCD_BIG_ENDIAN=1`，刷新回调先交换 RGB565 字节序 |
-| `esp32c3-core-st7789v3-320x172` | 320×172 | 320×16 像素，10,240 B | 小端，不交换 |
+| `air10x-st7735s-160x80` | 160×80 | 2 ×（160×16 像素，5,120 B），合计 10,240 B | `BOARD_LCD_BIG_ENDIAN=1`，刷新回调先交换 RGB565 字节序 |
+| `esp32c3-core-st7789v3-320x172` | 320×172 | 2 ×（320×16 像素，10,240 B），合计 20,480 B | 小端，不交换 |
 
-刷新回调把脏区交给 `esp_lcd_panel_draw_bitmap()`，等待面板传输完成信号（超时 200 ms）后调用 `lv_display_flush_ready()`。缓冲大小与 SPI 最大传输长度、`DRAW_BUF_LINES` 三者必须一致；修改 `DRAW_BUF_LINES` 时同步检查 `max_transfer_sz`。
+刷新回调把脏区交给 `esp_lcd_panel_draw_bitmap()` 后立即返回；面板传输完成中断释放完成信号量。LVGL 在复用缓冲前调用 `lv_display_set_flush_wait_cb()` 注册的等待回调，阻塞取该信号量（超时 200 ms），取到后调用 `lv_display_flush_ready()`，因此一块缓冲发送时另一块可以继续绘制。单块缓冲大小与 SPI 最大传输长度、`DRAW_BUF_LINES` 三者必须一致；修改 `DRAW_BUF_LINES` 时同步检查 `max_transfer_sz`。
 
 界面不读取物理屏宽高以外的配置，而是用 `BOARD_PANEL_WIDTH >= 300` 选出 `IS_BIG`，再展开两套常量：
 

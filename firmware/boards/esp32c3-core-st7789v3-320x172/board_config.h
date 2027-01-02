@@ -24,7 +24,8 @@
 #define BOARD_LCD_CS_GPIO     7
 #define BOARD_LCD_RST_GPIO   10
 #define BOARD_LCD_SPI_MODE    3
-#define BOARD_LCD_SPI_HZ      (20 * 1000 * 1000)
+/* ST7789V3 写入时钟上限高于 40MHz；板载走线较短，按 40MHz 驱动以缩短整屏传输。 */
+#define BOARD_LCD_SPI_HZ      (40 * 1000 * 1000)
 
 /* Vendor ST7789V3 setup; the visible window starts 34 controller rows down. */
 #define BOARD_LCD_MADCTL      0x70

@@ -6,10 +6,10 @@
 |---|---|
 | `BOARD_ID` | `esp32c3-core-st7789v3-320x172` |
 | 屏幕 | ST7789V3，物理分辨率与界面分辨率均为 320×172 |
-| 显示总线 | SPI2，SCLK=GPIO2、MOSI=GPIO3、DC=GPIO6、CS=GPIO7、RST=GPIO10，20 MHz mode3 |
+| 显示总线 | SPI2，SCLK=GPIO2、MOSI=GPIO3、DC=GPIO6、CS=GPIO7、RST=GPIO10，40 MHz mode3 |
 | 面板参数 | 厂商初始化序列；`MADCTL=0x70`，保留 `INVON`；列偏移 0、行偏移 34；RGB565 小端，不交换字节 |
 | 界面 | LVGL 原生 320×172，字号 22 px 粗体、16 px 粗体、13 px 常规、11 px 常规（`pm_320_*`） |
-| 显示缓冲 | 320 × 16 像素 RGB565 局部缓冲，10,240 字节 |
+| 显示缓冲 | 两块 320 × 16 像素 RGB565 局部缓冲，每块 10,240 字节，合计 20,480 字节；DMA 发送与绘制重叠 |
 | 五向键（左/右/上/下/中） | GPIO1 / GPIO0 / GPIO13 / GPIO19 / GPIO18，低有效、内部上拉 |
 
 界面元素与 160×80 板一一对应，但布局按 320×172 重新排布：页头 33 px，键盘每格 31 px，详情信息页用左侧标题卡片加右侧三行字段。字号和布局常量在 `ui_lvgl.c` 中按 `BOARD_PANEL_WIDTH >= 300` 选择。

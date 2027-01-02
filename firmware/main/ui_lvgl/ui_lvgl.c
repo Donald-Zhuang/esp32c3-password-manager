@@ -3188,6 +3188,7 @@ void ui_lvgl_start(void)
             rebuild();
         }
         lv_timer_handler();
-        vTaskDelay(pdMS_TO_TICKS(10));
+        /* 1000Hz 系统节拍下让出 2ms：缩短按键响应与动画帧之间的空等。 */
+        vTaskDelay(pdMS_TO_TICKS(2));
     }
 }
